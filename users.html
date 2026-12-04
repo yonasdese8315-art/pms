@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management | HealthCare PMS</title>
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        if (window.location.protocol === 'file:') window.location.href = 'http://localhost/pms/users.html';
+    </script>
+    <style>
+        .role-badge {
+            display:inline-block; padding:2px 10px; border-radius:20px;
+            font-size:.72rem; font-weight:600; color:white;
+        }
+        .role-admin         { background:#7c3aed; }
+        .role-doctor        { background:#0369a1; }
+        .role-receptionist  { background:#065f46; }
+        .role-pharmacist    { background:#92400e; }
+        .role-lab_technician{ background:#0f766e; }
+        .role-patient       { background:#0891b2; }
+        .section-tabs { display:flex; gap:.5rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+        .section-tab {
+            padding:.5rem 1.2rem; border:1px solid #e2e8f0; background:white;
+            border-radius:6px; cursor:pointer; font-size:.85rem; color:#64748b;
+            transition:all .2s; display:flex; align-items:center; gap:.4rem;
+        }
+        .section-tab:hover { background:#f1f5f9; }
+        .section-tab.active { background:#7c3aed; color:white; border-color:#7c3aed; }
+        .tab-section { display:none; }
+        .tab-section.active { display:block; }
+    </style>
+</head>
+<body>
+<div class="dashboard-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="admin.php" class="sidebar-logo">
+                <div class="sidebar-logo-icon"><i class="fas fa-heart-pulse"></i></div>
+                <div class="sidebar-logo-text">HealthCare <span>PMS</span></div>
+            </a>
+            <div id="role-badge-sidebar"></div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="admin.php"><i class="fas fa-chart-pie"></i> Admin Panel</a></li>
+                <li><a href="users.html" class="active"><i class="fas fa-users-cog"></i> User Management</a></li>
+                <li><a href="dashboard.php"><i class="fas fa-home"></i> Main Dashboard</a></li>
+                <li><a href="#" onclick="logout(); return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-header">
+            <div>
+                <span>User Management | <strong id="welcome-name">Admin</strong></span>
+                <span style="margin-left:10px;font-size:.8rem;padding:3px 10px;border-radius:20px;background:#ede9fe;color:#7c3aed;">Administrator</span>
+            </div>
+        </div>
+
+        <div id="status-msg" style="display:none;" class="alert"></div>
+
+        <!-- SECTION TABS -->
+        <div class="section-tabs">
+            <button class="section-tab active" onclick="showTab('staff')">
+                <i class="fas fa-user-tie"></i> Staff Accounts
+            </button>
+            <button class="section-tab" onclick="showTab('patients')">
+                <i class="fas fa-user-injured"></i> Patient Portal Accounts
+            </button>
+        </div>
+
+        <!-- ── STAFF TAB ── -->
+        <div id="tab-staff" class="tab-section active">
+            <div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:flex-start;">
+
+                <!-- Create Staff Form -->
+                <div id="staff-form-section" class="recent-table-container" style="min-width:300px;max-width:360px;">
+                    <h3 style="margin-bottom:1rem;color:#1e293b;"><i class="fas fa-user-plus" style="color:#7c3aed;margin-right:6px;"></i>Register New Staff</h3>
+                    <form id="staffForm">
+                        <input type="text" name="username" placeholder="Username *" required>
+                        <input type="password" name="password" id="staff-password" placeholder="Password *" required style="margin-top:.5rem;">
+                        <div id="staff-pw-hint" style="font-size:.76rem;color:#64748b;margin-top:3px;display:none;">
+                            Must be 8+ chars with uppercase, lowercase, number &amp; special character.
+                        </div>
+                        <div id="staff-pw-error" style="font-size:.78rem;color:#dc2626;margin-top:3px;display:none;"></div>
+                        <input type="email" name="email" placeholder="Email Address *" required style="margin-top:.5rem;">
+                        <input type="text" name="full_name" placeholder="Full Name *" required style="margin-top:.5rem;">
+                        <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;">Role *</label>
+                        <select name="role">
+                            <option value="receptionist">Receptionist</option>
+                            <option value="doctor">Doctor</option>
+                            <option value="pharmacist">Pharmacist</option>
+                            <option value="lab_technician">Lab Technician</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        <button type="submit" class="btn-primary full-width" style="margin-top:1rem;background:#7c3aed;">
+                            <i class="fas fa-save"></i> Create Staff Account
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Staff List -->
+                <div class="recent-table-container" style="flex:1;min-width:320px;">
+                    <div class="section-header">
+                        <h3 style="color:#1e293b;">Current Staff</h3>
+                        <button onclick="loadStaff()" style="background:none;border:none;color:#7c3aed;cursor:pointer;font-size:.82rem;">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>ID</th><th>Username</th><th>Full Name</th><th>Role</th><th>Created</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:1.5rem;">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── PATIENT ACCOUNTS TAB ── -->
+        <div id="tab-patients" class="tab-section">
+            <div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:flex-start;">
+
+                <!-- Create Patient Portal Account -->
+                <div class="recent-table-container" style="min-width:300px;max-width:360px;">
+                    <h3 style="margin-bottom:1rem;color:#1e293b;"><i class="fas fa-user-plus" style="color:#0891b2;margin-right:6px;"></i>Create Patient Portal Account</h3>
+                    <p style="font-size:.82rem;color:#64748b;margin-bottom:.75rem;">
+                        Enter the patient's ID (from the patients table) and their email to create a portal login.
+                    </p>
+                    <form id="patientAccountForm">
+                        <label style="font-size:.82rem;color:var(--gray);display:block;margin-bottom:4px;">Patient ID *</label>
+                        <input type="number" name="patient_id" id="pa-patient-id" placeholder="e.g. 42" min="1" required>
+                        <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;">Email *</label>
+                        <input type="email" name="email" placeholder="patient@email.com" required style="margin-top:0;">
+                        <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;">Password *</label>
+                        <input type="password" name="password" id="pa-password" placeholder="Min 8 chars, upper, lower, number, symbol" minlength="8" required style="margin-top:0;">
+                        <div id="pa-pw-error" style="font-size:.78rem;color:#dc2626;margin-top:3px;display:none;"></div>
+                        <div id="pa-msg" style="display:none;margin-top:.5rem;padding:.5rem .75rem;border-radius:6px;font-size:.83rem;"></div>
+                        <button type="submit" class="btn-primary full-width" style="margin-top:1rem;background:#0891b2;">
+                            <i class="fas fa-save"></i> Create Patient Account
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Patient Portal Accounts List -->
+                <div class="recent-table-container" style="flex:1;min-width:320px;">
+                    <div class="section-header">
+                        <h3 style="color:#1e293b;">Patient Portal Accounts</h3>
+                        <button onclick="loadPatientAccounts()" style="background:none;border:none;color:#0891b2;cursor:pointer;font-size:.82rem;">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Patient ID</th><th>Patient Name</th><th>Username</th><th>Email</th><th>Created</th></tr>
+                        </thead>
+                        <tbody id="patient-accounts-body">
+                            <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:1.5rem;">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- RESET PASSWORD MODAL -->
+<div id="resetPwModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);align-items:center;justify-content:center;" onclick="if(event.target===this)closeResetModal()">
+    <div style="background:white;border-radius:12px;padding:1.75rem;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.2);">
+        <h3 style="margin:0 0 .25rem;color:#1e293b;"><i class="fas fa-key" style="color:#7c3aed;margin-right:8px;"></i>Reset Password</h3>
+        <p id="reset-pw-for" style="font-size:.85rem;color:#64748b;margin-bottom:1rem;"></p>
+        <input type="hidden" id="reset-user-id">
+        <label style="font-size:.82rem;color:#64748b;display:block;margin-bottom:4px;">New Password *</label>
+        <input type="password" id="reset-new-pw" placeholder="Min 8 chars, upper, lower, number, symbol"
+            style="width:100%;padding:.65rem 1rem;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.88rem;box-sizing:border-box;"
+            oninput="checkResetPw(this.value)">
+        <div id="reset-pw-err" style="font-size:.78rem;color:#dc2626;margin-top:4px;display:none;"></div>
+        <label style="font-size:.82rem;color:#64748b;display:block;margin-top:.75rem;margin-bottom:4px;">Confirm Password *</label>
+        <input type="password" id="reset-confirm-pw" placeholder="Repeat new password"
+            style="width:100%;padding:.65rem 1rem;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.88rem;box-sizing:border-box;">
+        <div id="reset-confirm-err" style="font-size:.78rem;color:#dc2626;margin-top:4px;display:none;"></div>
+        <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+            <button onclick="submitResetPassword()"
+                style="flex:1;padding:.65rem;background:#7c3aed;color:white;border:none;border-radius:8px;font-size:.88rem;font-weight:600;cursor:pointer;">
+                <i class="fas fa-save"></i> Save Password
+            </button>
+            <button onclick="closeResetModal()"
+                style="flex:1;padding:.65rem;background:#f1f5f9;color:#374151;border:none;border-radius:8px;font-size:.88rem;font-weight:600;cursor:pointer;">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script>
+function logout() {
+    fetch('api/auth/logout.php', { method:'POST' })
+        .then(function() { window.location.href = 'login.php'; })
+        .catch(function() { window.location.href = 'login.php'; });
+}
+
+// ── Session guard — admin only ────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('api/auth/session.php')
+        .then(r => r.json())
+        .then(function(s) {
+            if (!s.loggedIn) { window.location.href = 'login.php'; return; }
+            if (s.role !== 'admin') { window.location.href = 'dashboard.php?error=unauthorized'; return; }
+
+            document.getElementById('welcome-name').textContent = s.username;
+            const sb = document.getElementById('role-badge-sidebar');
+            if (sb) {
+                sb.textContent = 'Administrator';
+                sb.style.cssText = 'display:inline-block;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:600;margin-top:6px;background:#7c3aed;color:white;';
+            }
+
+            // URL status messages
+            const params = new URLSearchParams(window.location.search);
+            const msg = document.getElementById('status-msg');
+            if (params.get('status') === 'created') {
+                msg.textContent = 'Staff account created successfully.';
+                msg.className = 'alert alert-success'; msg.style.display = 'block';
+            } else if (params.get('error') === 'username_exists') {
+                msg.textContent = 'Username already exists. Try a different one.';
+                msg.className = 'alert alert-danger'; msg.style.display = 'block';
+            } else if (params.get('error') === 'missing_fields') {
+                msg.textContent = 'All fields are required.';
+                msg.className = 'alert alert-danger'; msg.style.display = 'block';
+            } else if (params.get('error') === 'password_too_short') {
+                msg.textContent = 'Password must be at least 8 characters.';
+                msg.className = 'alert alert-danger'; msg.style.display = 'block';
+            } else if (params.get('error') === 'password_no_upper') {
+                msg.textContent = 'Password must contain at least one uppercase letter.';
+                msg.className = 'alert alert-danger'; msg.style.display = 'block';
+            } else if (params.get('error') === 'password_no_lower') {
+                msg.textContent = 'Password must contain at least one lowercase letter.';
+                msg.className = 'alert alert-danger'; msg.style.display = 'block';
+            } else if (params.get('error') === 'password_no_digit') {
+                msg.textContent = 'Password must contain at least one number.';
+                msg.className = 'alert alert-danger'; msg.style.display = 'block';
+            } else if (params.get('error') === 'password_no_special') {
+                msg.textContent = 'Password must contain at least one special character (e.g. @, #, !, $).';
+                msg.className = 'alert alert-danger'; msg.style.display = 'block';
+            }
+
+            loadStaff();
+            loadPatientAccounts();
+        })
+        .catch(function() { window.location.href = 'login.php'; });
+
+    // Staff form — AJAX
+    document.getElementById('staffForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        // Client-side password check before sending
+        const pwVal = document.getElementById('staff-password').value;
+        const pwErr = checkPasswordStrength(pwVal);
+        if (pwErr) {
+            const errEl = document.getElementById('staff-pw-error');
+            errEl.textContent = pwErr; errEl.style.display = 'block';
+            document.getElementById('staff-password').style.borderColor = '#ef4444';
+            return;
+        }
+        const btn = this.querySelector('button[type="submit"]');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+        btn.disabled = true;
+        try {
+            const res  = await fetch('api/users/add_user.php', { method:'POST', body:new FormData(this) });
+            // add_user.php redirects on success — catch the redirect URL
+            if (res.redirected) {
+                const url = new URL(res.url);
+                if (url.searchParams.get('status') === 'created') {
+                    showToast('Staff account created!', 'success');
+                    this.reset();
+                    loadStaff();
+                } else {
+                    showToast('Error: ' + (url.searchParams.get('error') || 'unknown'), 'error');
+                }
+            } else {
+                // Try JSON fallback
+                const data = await res.json().catch(function(){ return {}; });
+                if (data.status === 'success') {
+                    showToast('Staff account created!', 'success');
+                    this.reset();
+                    loadStaff();
+                } else {
+                    showToast('Error creating account.', 'error');
+                }
+            }
+        } catch(err) {
+            showToast('Network error.', 'error');
+        } finally {
+            btn.innerHTML = '<i class="fas fa-save"></i> Create Staff Account';
+            btn.disabled = false;
+        }
+    });
+
+    // Patient account form
+    document.getElementById('patientAccountForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        // Client-side password check
+        const pwVal = document.getElementById('pa-password').value;
+        const pwErr = checkPasswordStrength(pwVal);
+        if (pwErr) {
+            const errEl = document.getElementById('pa-pw-error');
+            errEl.textContent = pwErr; errEl.style.display = 'block';
+            document.getElementById('pa-password').style.borderColor = '#ef4444';
+            return;
+        }
+        const btn = this.querySelector('button[type="submit"]');
+        const paMsg = document.getElementById('pa-msg');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+        btn.disabled = true;
+        paMsg.style.display = 'none';
+        try {
+            const res  = await fetch('api/auth/patient_register.php', { method:'POST', body:new FormData(this) });
+            const data = await res.json();
+            if (data.status === 'success') {
+                paMsg.textContent = 'Account created! Username: ' + data.username;
+                paMsg.style.cssText = 'display:block;background:#d1fae5;color:#065f46;padding:.5rem .75rem;border-radius:6px;font-size:.83rem;margin-top:.5rem;';
+                this.reset();
+                loadPatientAccounts();
+            } else {
+                paMsg.textContent = data.message || 'Error creating account.';
+                paMsg.style.cssText = 'display:block;background:#fee2e2;color:#991b1b;padding:.5rem .75rem;border-radius:6px;font-size:.83rem;margin-top:.5rem;';
+            }
+        } catch(err) {
+            paMsg.textContent = 'Network error.';
+            paMsg.style.cssText = 'display:block;background:#fee2e2;color:#991b1b;padding:.5rem .75rem;border-radius:6px;font-size:.83rem;margin-top:.5rem;';
+        } finally {
+            btn.innerHTML = '<i class="fas fa-save"></i> Create Patient Account';
+            btn.disabled = false;
+        }
+    });
+});
+
+// ── Tab switching ─────────────────────────────────────────────────────────
+function showTab(name) {
+    document.querySelectorAll('.tab-section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.section-tab').forEach(function(b) { b.classList.remove('active'); });
+    document.getElementById('tab-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+}
+
+// ── Staff list ────────────────────────────────────────────────────────────
+const roleColors = {
+    admin:'#7c3aed', doctor:'#0369a1', receptionist:'#065f46',
+    pharmacist:'#92400e', lab_technician:'#0f766e', patient:'#0891b2'
+};
+const roleLabels = {
+    admin:'Admin', doctor:'Doctor', receptionist:'Receptionist',
+    pharmacist:'Pharmacist', lab_technician:'Lab Technician', patient:'Patient'
+};
+
+function loadStaff() {
+    fetch('api/users/get_users.php')
+        .then(r => r.json())
+        .then(function(data) {
+            const tbody = document.getElementById('users-table-body');
+            if (!Array.isArray(data) || !data.length) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:1.5rem;">No staff accounts found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            data.forEach(function(u) {
+                const color = roleColors[u.role] || '#374151';
+                const label = roleLabels[u.role] || u.role;
+                const date  = u.created_at ? new Date(u.created_at).toLocaleDateString() : '-';
+                tbody.innerHTML += `<tr>
+                    <td>${u.id}</td>
+                    <td><strong>${u.username}</strong></td>
+                    <td>${u.full_name || '-'}</td>
+                    <td><span style="background:${color}20;color:${color};padding:2px 10px;border-radius:20px;font-size:.75rem;font-weight:600;">${label}</span></td>
+                    <td>${date}</td>
+                    <td>
+                        <button onclick="openResetModal(${u.id},'${u.username}')"
+                            style="padding:3px 10px;background:#ede9fe;color:#7c3aed;border:none;border-radius:5px;cursor:pointer;font-size:.78rem;font-weight:600;">
+                            <i class="fas fa-key"></i> Reset Password
+                        </button>
+                    </td>
+                </tr>`;
+            });
+        })
+        .catch(function() {
+            document.getElementById('users-table-body').innerHTML =
+                '<tr><td colspan="6" style="text-align:center;color:red;">Error loading staff</td></tr>';
+        });
+}
+
+// ── Patient portal accounts ───────────────────────────────────────────────
+function loadPatientAccounts() {
+    fetch('api/users/get_patient_accounts.php')
+        .then(r => r.json())
+        .then(function(data) {
+            const tbody = document.getElementById('patient-accounts-body');
+            if (!Array.isArray(data) || !data.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:1.5rem;">No patient portal accounts yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            data.forEach(function(u) {
+                const date = u.created_at ? new Date(u.created_at).toLocaleDateString() : '-';
+                tbody.innerHTML += `<tr>
+                    <td><strong>#${String(u.patient_id).padStart(5,'0')}</strong></td>
+                    <td>${u.patient_name || '-'}</td>
+                    <td>${u.username}</td>
+                    <td>${u.email}</td>
+                    <td>${date}</td>
+                </tr>`;
+            });
+        })
+        .catch(function() {
+            document.getElementById('patient-accounts-body').innerHTML =
+                '<tr><td colspan="5" style="text-align:center;color:red;">Error loading patient accounts</td></tr>';
+        });
+}
+
+// ── Password strength checker ─────────────────────────────────────────────
+function checkPasswordStrength(password) {
+    if (password.length < 8)              return 'Password must be at least 8 characters.';
+    if (!/[A-Z]/.test(password))          return 'Password must contain at least one uppercase letter.';
+    if (!/[a-z]/.test(password))          return 'Password must contain at least one lowercase letter.';
+    if (!/[0-9]/.test(password))          return 'Password must contain at least one number.';
+    if (!/[\W_]/.test(password))          return 'Password must contain at least one special character (e.g. @, #, !, $).';
+    return null; // valid
+}
+
+// Live feedback on staff password field
+document.getElementById('staff-password').addEventListener('focus', function() {
+    document.getElementById('staff-pw-hint').style.display = 'block';
+});
+document.getElementById('staff-password').addEventListener('input', function() {
+    const err = checkPasswordStrength(this.value);
+    const errEl = document.getElementById('staff-pw-error');
+    if (err && this.value.length > 0) {
+        errEl.textContent = err; errEl.style.display = 'block';
+        this.style.borderColor = '#ef4444';
+    } else {
+        errEl.style.display = 'none';
+        this.style.borderColor = this.value.length > 0 ? '#22c55e' : '';
+    }
+});
+
+// Live feedback on patient account password field
+document.getElementById('pa-password').addEventListener('input', function() {
+    const err = checkPasswordStrength(this.value);
+    const errEl = document.getElementById('pa-pw-error');
+    if (err && this.value.length > 0) {
+        errEl.textContent = err; errEl.style.display = 'block';
+        this.style.borderColor = '#ef4444';
+    } else {
+        errEl.style.display = 'none';
+        this.style.borderColor = this.value.length > 0 ? '#22c55e' : '';
+    }
+});
+
+// ── Reset Password Modal ──────────────────────────────────────────────────
+function openResetModal(userId, username) {
+    document.getElementById('reset-user-id').value = userId;
+    document.getElementById('reset-pw-for').textContent = 'Resetting password for: ' + username;
+    document.getElementById('reset-new-pw').value = '';
+    document.getElementById('reset-confirm-pw').value = '';
+    document.getElementById('reset-pw-err').style.display = 'none';
+    document.getElementById('reset-confirm-err').style.display = 'none';
+    document.getElementById('resetPwModal').style.display = 'flex';
+}
+
+function closeResetModal() {
+    document.getElementById('resetPwModal').style.display = 'none';
+}
+
+function checkResetPw(val) {
+    const err = checkPasswordStrength(val);
+    const errEl = document.getElementById('reset-pw-err');
+    if (err && val.length > 0) {
+        errEl.textContent = err; errEl.style.display = 'block';
+    } else {
+        errEl.style.display = 'none';
+    }
+}
+
+async function submitResetPassword() {
+    const userId  = document.getElementById('reset-user-id').value;
+    const newPw   = document.getElementById('reset-new-pw').value;
+    const confirm = document.getElementById('reset-confirm-pw').value;
+
+    // Validate
+    const pwErr = checkPasswordStrength(newPw);
+    if (pwErr) {
+        const errEl = document.getElementById('reset-pw-err');
+        errEl.textContent = pwErr; errEl.style.display = 'block';
+        return;
+    }
+    if (newPw !== confirm) {
+        const errEl = document.getElementById('reset-confirm-err');
+        errEl.textContent = 'Passwords do not match.'; errEl.style.display = 'block';
+        return;
+    }
+
+    const fd = new FormData();
+    fd.append('user_id', userId);
+    fd.append('password', newPw);
+
+    try {
+        const res  = await fetch('api/users/reset_password.php', { method:'POST', body:fd });
+        const data = await res.json();
+        if (data.status === 'success') {
+            closeResetModal();
+            showToast('Password updated successfully!', 'success');
+        } else {
+            showToast('Error: ' + data.message, 'error');
+        }
+    } catch(err) {
+        showToast('Network error.', 'error');
+    }
+}
+
+function showToast(msg, type) {
+    const t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = `position:fixed;bottom:20px;right:20px;z-index:99999;padding:12px 20px;border-radius:8px;font-size:.9rem;font-weight:500;box-shadow:0 4px 15px rgba(0,0,0,.2);background:${type==='success'?'#22c55e':'#ef4444'};color:white;`;
+    document.body.appendChild(t);
+    setTimeout(function() { t.remove(); }, 3500);
+}
+</script>
+</body>
+</html>

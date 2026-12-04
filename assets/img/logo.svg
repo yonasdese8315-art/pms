@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 52" fill="none">
+  <!-- Icon background -->
+  <rect x="0" y="4" width="44" height="44" rx="10" fill="#E74C3C"/>
+  <!-- Heart-pulse path -->
+  <polyline points="6,26 13,26 17,16 21,36 25,22 29,26 38,26" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Brand text -->
+  <text x="54" y="24" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="800" fill="#111827" letter-spacing="-0.3">HealthCare</text>
+  <text x="54" y="42" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="900" fill="#E74C3C" letter-spacing="1.5">PMS</text>
+</svg>

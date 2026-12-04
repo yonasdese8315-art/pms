@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Patient History | CareStream PMS</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+<div class="dashboard-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-hospital-alt"></i> CareStream PMS</h3>
+            <div id="role-badge"></div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="dashboard.php"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="dashboard.php#patients-section"><i class="fas fa-user-injured"></i> Patients</a></li>
+                <li class="nav-appointments"><a href="dashboard.php#appointments-section"><i class="fas fa-calendar-check"></i> Appointments</a></li>
+                <li class="nav-emergency"><a href="dashboard.php#emergency-section"><i class="fas fa-ambulance"></i> Emergency</a></li>
+                <li class="nav-records"><a href="dashboard.php#records-section"><i class="fas fa-notes-medical"></i> Medical Records</a></li>
+                <li class="nav-prescriptions"><a href="prescriptions.php"><i class="fas fa-prescription-bottle-alt"></i> Prescriptions</a></li>
+                <!-- Billing — receptionist only, not doctor -->
+                <li class="nav-billing"><a href="billing.html"><i class="fas fa-file-invoice-dollar"></i> Billing</a></li>
+                <li><a href="#" onclick="logout(); return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-header">
+            <div>
+                <span><strong id="patient-name-title">Loading...</strong></span>
+                <span id="role-label" style="margin-left:10px;font-size:.8rem;padding:3px 10px;border-radius:20px;background:#e0f2fe;color:#0369a1;"></span>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <!-- Only doctors see New Visit Entry -->
+                <button id="btn-new-visit" onclick="document.getElementById('recordModal').style.display='block'" class="btn-primary" style="width:auto;padding:10px 20px;display:none;">
+                    <i class="fas fa-plus"></i> New Visit Entry
+                </button>
+                <button onclick="window.history.back()" class="btn-secondary" style="font-size:.82rem;padding:.45rem .9rem;">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+            </div>
+        </div>
+
+        <div id="status-msg" style="display:none;" class="alert"></div>
+
+        <!-- PATIENT INFO CARD -->
+        <div id="patient-info-card" class="recent-table-container" style="margin-bottom:1.5rem;">
+            <div class="section-header">
+                <h2><i class="fas fa-id-card" style="color:#3b82f6;margin-right:6px;"></i>Patient Information</h2>
+                <!-- Patient ID badge — shown prominently for receptionist to share -->
+                <div id="patient-id-badge" style="display:flex;align-items:center;gap:.6rem;">
+                    <span style="font-size:.82rem;color:#64748b;">Patient ID:</span>
+                    <span id="patient-id-display" style="font-size:1.1rem;font-weight:700;color:#2563eb;background:#dbeafe;padding:3px 14px;border-radius:20px;letter-spacing:1px;">—</span>
+                </div>
+            </div>
+            <div id="patient-info-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:.75rem;">
+                <div style="text-align:center;color:#94a3b8;padding:1rem;grid-column:1/-1;">Loading...</div>
+            </div>
+        </div>
+
+        <!-- PORTAL ACCESS — receptionist creates/views patient login credentials -->
+        <div id="portal-access-section" class="recent-table-container nav-patients" style="margin-bottom:1.5rem;display:none;">
+            <div class="section-header">
+                <h2><i class="fas fa-key" style="color:#0891b2;margin-right:6px;"></i>Patient Portal Access</h2>
+                <span style="font-size:.78rem;color:#94a3b8;">Give these credentials to the patient</span>
+            </div>
+
+            <!-- Already has account -->
+            <div id="portal-has-account" style="display:none;">
+                <div style="background:#f0fdf4;border-radius:8px;padding:1rem 1.25rem;border-left:4px solid #22c55e;">
+                    <p style="color:#065f46;font-weight:600;margin-bottom:.4rem;"><i class="fas fa-check-circle"></i> Portal account exists</p>
+                    <p style="font-size:.85rem;color:#374151;">Username: <strong id="existing-username">—</strong></p>
+                    <p style="font-size:.82rem;color:#64748b;margin-top:.25rem;">
+                        Patient logs in at: <a href="patient_login.php" target="_blank" style="color:#0891b2;">patient_login.php</a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- No account yet — create form -->
+            <div id="portal-create-form" style="display:none;">
+                <div style="background:#f0f9ff;border-radius:8px;padding:1rem 1.25rem;border-left:4px solid #0891b2;margin-bottom:1rem;">
+                    <p style="font-size:.85rem;color:#0369a1;">
+                        <i class="fas fa-info-circle"></i>
+                        No portal account yet. Fill in the patient's email and set a temporary password, then hand these credentials to the patient.
+                    </p>
+                </div>
+                <form id="portalAccountForm" style="max-width:400px;">
+                    <input type="hidden" name="patient_id" id="portal-patient-id">
+                    <label style="font-size:.82rem;color:var(--gray);display:block;margin-bottom:4px;">Patient Email *</label>
+                    <input type="email" name="email" placeholder="patient@email.com" required>
+                    <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;">Temporary Password *</label>
+                    <input type="text" name="password" id="portal-password" placeholder="e.g. Patient@123" minlength="6" required>
+                    <button type="button" onclick="generatePassword()" style="margin-top:.3rem;padding:3px 10px;background:#e0f2fe;color:#0369a1;border:none;border-radius:4px;cursor:pointer;font-size:.78rem;">
+                        <i class="fas fa-random"></i> Generate Password
+                    </button>
+                    <div style="margin-top:1rem;">
+                        <button type="submit" class="btn-primary" style="background:#0891b2;padding:.5rem 1.5rem;">
+                            <i class="fas fa-user-plus"></i> Create Portal Account
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Success — show credentials to hand to patient -->
+            <div id="portal-credentials" style="display:none;">
+                <div style="background:#f0fdf4;border-radius:10px;padding:1.25rem;border:2px solid #22c55e;">
+                    <p style="font-weight:700;color:#065f46;margin-bottom:.75rem;font-size:1rem;">
+                        <i class="fas fa-check-circle"></i> Account Created — Give these to the patient:
+                    </p>
+                    <table style="font-size:.9rem;border-collapse:collapse;width:100%;">
+                        <tr>
+                            <td style="color:#64748b;padding:.3rem 0;width:130px;">Login Page:</td>
+                            <td><strong><a href="patient_login.php" target="_blank" style="color:#0891b2;">patient_login.php</a></strong></td>
+                        </tr>
+                        <tr>
+                            <td style="color:#64748b;padding:.3rem 0;">Patient ID:</td>
+                            <td><strong id="cred-patient-id" style="color:#2563eb;font-size:1.05rem;">—</strong></td>
+                        </tr>
+                        <tr>
+                            <td style="color:#64748b;padding:.3rem 0;">Username:</td>
+                            <td><strong id="cred-username">—</strong></td>
+                        </tr>
+                        <tr>
+                            <td style="color:#64748b;padding:.3rem 0;">Password:</td>
+                            <td><strong id="cred-password">—</strong></td>
+                        </tr>
+                    </table>
+                    <button onclick="printCredentials()" style="margin-top:1rem;padding:.45rem 1rem;background:#0891b2;color:white;border:none;border-radius:6px;cursor:pointer;font-size:.83rem;">
+                        <i class="fas fa-print"></i> Print / Save Credentials
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEDICAL RECORDS — hidden for receptionist -->
+        <div class="recent-table-container" id="medical-records-section">
+            <div class="section-header">
+                <h2><i class="fas fa-notes-medical" style="color:#e11d48;margin-right:6px;"></i>Medical History</h2>
+                <span id="record-count" style="font-size:.8rem;color:#94a3b8;"></span>
+            </div>
+            <div id="history-list">
+                <p style="text-align:center;color:#94a3b8;padding:2rem;">Loading records...</p>
+            </div>
+        </div>
+
+        <!-- BILLING HISTORY — receptionist + admin only -->
+        <div class="recent-table-container" id="billing-section" style="margin-top:1.5rem;display:none;">
+            <div class="section-header">
+                <h2><i class="fas fa-file-invoice-dollar" style="color:#f59e0b;margin-right:6px;"></i>Invoice & Payment History</h2>
+                <span id="billing-count" style="font-size:.8rem;color:#94a3b8;"></span>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Invoice #</th><th>Amount (ETB)</th><th>Type</th><th>Description</th><th>Status</th><th>Date</th><th>Paid At</th></tr>
+                </thead>
+                <tbody id="patient-billing-body">
+                    <tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- APPOINTMENTS — receptionist + doctor + admin -->
+        <div class="recent-table-container" id="appointments-section" style="margin-top:1.5rem;display:none;">
+            <div class="section-header">
+                <h2><i class="fas fa-calendar-check" style="color:#10b981;margin-right:6px;"></i>Appointments</h2>
+                <span id="appt-count" style="font-size:.8rem;color:#94a3b8;"></span>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Date & Time</th><th>Doctor</th><th>Reason</th><th>Status</th><th>Booked By</th></tr>
+                </thead>
+                <tbody id="patient-appt-body">
+                    <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:1.5rem;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- LAB TESTS — doctor + admin only -->
+        <div class="recent-table-container" id="lab-tests-section" style="margin-top:1.5rem;display:none;">
+            <div class="section-header">
+                <h2><i class="fas fa-flask" style="color:#0f766e;margin-right:6px;"></i>Lab Tests</h2>
+                <span id="lab-count" style="font-size:.8rem;color:#94a3b8;"></span>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Test</th><th>Requested By</th><th>Date</th><th>Status</th><th>Result</th></tr>
+                </thead>
+                <tbody id="patient-lab-body">
+                    <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:1.5rem;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PRESCRIPTIONS — doctor + admin only -->
+        <div class="recent-table-container" id="prescriptions-section" style="margin-top:1.5rem;display:none;">
+            <div class="section-header">
+                <h2><i class="fas fa-prescription-bottle-alt" style="color:#7c3aed;margin-right:6px;"></i>Prescriptions</h2>
+                <span id="rx-count" style="font-size:.8rem;color:#94a3b8;"></span>
+            </div>
+            <div id="patient-rx-list">
+                <p style="text-align:center;color:#94a3b8;padding:2rem;">Loading...</p>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- NEW VISIT MODAL -->
+<div id="recordModal" class="modal">
+    <div class="modal-box">
+        <h2><i class="fas fa-notes-medical" style="color:#e11d48;margin-right:8px;"></i>Record New Visit</h2>
+        <form id="recordForm" onsubmit="return false;">
+            <input type="hidden" name="patient_id" id="hidden_patient_id">
+            <label style="font-size:.82rem;color:var(--gray);display:block;margin-bottom:4px;">Diagnosis *</label>
+            <textarea name="diagnosis" id="rec-diagnosis" required style="height:80px;" placeholder="Enter diagnosis..."></textarea>
+            <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;">Treatment Plan</label>
+            <textarea name="treatment_plan" id="rec-treatment" style="height:80px;" placeholder="Treatment plan..."></textarea>
+            <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;">Prescribed Medicine</label>
+            <input type="text" name="prescribed_medicine" id="rec-meds" placeholder="e.g. Paracetamol 500mg">
+            <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;">Additional Notes</label>
+            <textarea name="notes" id="rec-notes" style="height:60px;" placeholder="Any additional notes..."></textarea>
+            <div class="modal-footer">
+                <button type="button" id="record-save-btn" class="btn-primary full-width" style="background:#e11d48;" onclick="submitRecordForm()">
+                    <i class="fas fa-save"></i> Save Record
+                </button>
+                <button type="button" class="btn-cancel" onclick="document.getElementById('recordModal').style.display='none'">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+if (window.location.protocol === 'file:') { window.location.href = 'http://localhost/pms/dashboard.php'; }
+function logout() { fetch('api/auth/logout.php',{method:'POST'}).then(function(){window.location.href='login.php';}).catch(function(){window.location.href='login.php';}); }
+
+// ── Save medical record via AJAX ──────────────────────────────────────────
+function submitRecordForm() {
+    var patientId  = document.getElementById('hidden_patient_id').value;
+    var diagnosis  = document.getElementById('rec-diagnosis').value.trim();
+    var treatment  = document.getElementById('rec-treatment').value.trim();
+    var meds       = document.getElementById('rec-meds').value.trim();
+    var notes      = document.getElementById('rec-notes').value.trim();
+    var btn        = document.getElementById('record-save-btn');
+
+    if (!diagnosis) {
+        alert('Diagnosis is required.');
+        return;
+    }
+    if (!patientId) {
+        alert('Patient ID missing. Please reload the page.');
+        return;
+    }
+
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    btn.disabled  = true;
+
+    var fd = new FormData();
+    fd.append('patient_id',          patientId);
+    fd.append('diagnosis',           diagnosis);
+    fd.append('treatment_plan',      treatment);
+    fd.append('prescribed_medicine', meds);
+    fd.append('notes',               notes);
+
+    fetch('api/patients/add_medical_record.php', { method: 'POST', body: fd })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        if (data.status === 'success') {
+            document.getElementById('recordModal').style.display = 'none';
+            // Clear fields
+            document.getElementById('rec-diagnosis').value = '';
+            document.getElementById('rec-treatment').value = '';
+            document.getElementById('rec-meds').value      = '';
+            document.getElementById('rec-notes').value     = '';
+            if (typeof showToast === 'function') showToast('Medical record saved!', 'success');
+            setTimeout(function(){ location.reload(); }, 900);
+        } else {
+            if (typeof showToast === 'function') showToast('Error: ' + data.message, 'error');
+            else alert('Error: ' + data.message);
+        }
+    })
+    .catch(function() {
+        if (typeof showToast === 'function') showToast('Network error. Please try again.', 'error');
+        else alert('Network error.');
+    })
+    .finally(function() {
+        btn.innerHTML = '<i class="fas fa-save"></i> Save Record';
+        btn.disabled  = false;
+    });
+}
+</script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const urlParams  = new URLSearchParams(window.location.search);
+    const patientId  = urlParams.get('id');
+
+    document.getElementById('hidden_patient_id').value = patientId || '';
+
+    let currentUserRole = '';
+
+    // ── Session check + role-based visibility ──────────────────────────────
+    fetch('api/auth/session.php')
+        .then(r => r.json())
+        .then(function(s) {
+            if (!s.loggedIn) { window.location.href = 'login.php'; return; }
+            if (s.role === 'pharmacist' || s.role === 'lab_technician') {
+                window.location.href = 'dashboard.php?error=unauthorized';
+                return;
+            }
+
+            const role = s.role;
+            currentUserRole = role;
+
+            // Role label
+            const roleLabel = document.getElementById('role-label');
+            if (roleLabel) {
+                const labels = { admin:'Administrator', doctor:'Doctor', receptionist:'Receptionist', pharmacist:'Pharmacist' };
+                roleLabel.textContent = labels[role] || role;
+            }
+
+            // Receptionist: hide medical records + new visit button
+            // They see patient ID, portal access, billing, and appointments
+            if (role === 'receptionist') {
+                const recSection = document.getElementById('medical-records-section');
+                if (recSection) recSection.style.display = 'none';
+                const visitBtn = document.getElementById('btn-new-visit');
+                if (visitBtn) visitBtn.style.display = 'none';
+                // Show billing + appointments for receptionist
+                document.getElementById('billing-section').style.display = '';
+                document.getElementById('appointments-section').style.display = '';
+                if (patientId) {
+                    loadPatientBilling(patientId);
+                    loadPatientAppointments(patientId);
+                }
+            }
+
+            // Doctor: show new visit button + lab tests + prescriptions + appointments
+            if (role === 'doctor' || role === 'admin') {
+                const visitBtn = document.getElementById('btn-new-visit');
+                if (visitBtn) visitBtn.style.display = '';
+                document.getElementById('lab-tests-section').style.display = '';
+                document.getElementById('prescriptions-section').style.display = '';
+                document.getElementById('appointments-section').style.display = '';
+                if (patientId) {
+                    loadPatientLabTests(patientId);
+                    loadPatientPrescriptions(patientId);
+                    loadPatientAppointments(patientId);
+                }
+            }
+
+            // Admin sees everything
+            if (role === 'admin') {
+                document.getElementById('billing-section').style.display = '';
+                if (patientId) loadPatientBilling(patientId);
+            }
+        })
+        .catch(function() { window.location.href = 'login.php'; });
+    // ── End session check ──────────────────────────────────────────────────
+
+    // Status message
+    if (urlParams.get('status') === 'success') {
+        const msg = document.getElementById('status-msg');
+        msg.textContent = 'Visit record saved successfully.';
+        msg.className = 'alert alert-success';
+        msg.style.display = 'block';
+    } else if (urlParams.get('error') === 'missing_fields') {
+        const msg = document.getElementById('status-msg');
+        msg.textContent = 'Error: Diagnosis is required.';
+        msg.className = 'alert alert-danger';
+        msg.style.display = 'block';
+    }
+
+    if (!patientId) {
+        document.getElementById('history-list').innerHTML = '<p style="color:red;padding:1rem;">No patient ID provided.</p>';
+        return;
+    }
+
+    // Load patient info
+    fetch('api/patients/get_patients.php')
+        .then(r => r.json())
+        .then(function(data) {
+            if (!Array.isArray(data)) return;
+            const p = data.find(function(x){ return x.id == patientId; });
+            if (!p) return;
+            document.getElementById('patient-name-title').textContent = p.name;
+            document.title = p.name + ' | CareStream PMS';
+
+            // Show Patient ID badge prominently
+            document.getElementById('patient-id-display').textContent = '#' + String(p.id).padStart(5,'0');
+
+            const age = p.dob ? Math.floor((Date.now() - new Date(p.dob)) / 31557600000) : '-';
+            document.getElementById('patient-info-body').innerHTML = `
+                <div class="info-item"><span class="info-label">Full Name</span><span class="info-value">${p.name}</span></div>
+                <div class="info-item"><span class="info-label">Age</span><span class="info-value">${age} years</span></div>
+                <div class="info-item"><span class="info-label">Gender</span><span class="info-value">${p.gender}</span></div>
+                <div class="info-item"><span class="info-label">Blood Group</span><span class="info-value">${p.blood_group||'-'}</span></div>
+                <div class="info-item"><span class="info-label">Phone</span><span class="info-value">${p.phone||'-'}</span></div>
+                <div class="info-item"><span class="info-label">Address</span><span class="info-value">${p.address||'-'}</span></div>
+            `;
+
+            // Load portal access section
+            loadPortalStatus(patientId, p.id);
+        });
+
+    // Load medical records
+    fetch('api/patients/get_medical_records.php?patient_id=' + patientId)
+        .then(r => r.json())
+        .then(function(data) {
+            const list = document.getElementById('history-list');
+            const countEl = document.getElementById('record-count');
+            if (!Array.isArray(data) || !data.length) {
+                list.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:2rem;">No medical records found for this patient.</p>';
+                if (countEl) countEl.textContent = '0 records';
+                return;
+            }
+            if (countEl) countEl.textContent = data.length + ' record' + (data.length !== 1 ? 's' : '');
+            list.innerHTML = '';
+            data.forEach(function(record) {
+                const canEdit = (currentUserRole === 'doctor' || currentUserRole === 'admin');
+                const editBtn = canEdit
+                    ? `<button onclick="openEditRecord(${record.id},'${(record.diagnosis||'').replace(/'/g,"\\'").replace(/\n/g,' ')}','${(record.treatment_plan||'').replace(/'/g,"\\'").replace(/\n/g,' ')}','${(record.prescribed_medicine||'').replace(/'/g,"\\'")}','${(record.notes||'').replace(/'/g,"\\'").replace(/\n/g,' ')}')"
+                         style="padding:3px 10px;background:#f59e0b;color:white;border:none;border-radius:5px;cursor:pointer;font-size:.75rem;margin-top:.5rem;">
+                         <i class="fas fa-edit"></i> Edit
+                       </button>`
+                    : '';
+                list.innerHTML += `
+                <div class="record-card">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem;">
+                        <h3><i class="fas fa-calendar-day" style="color:#e11d48;margin-right:6px;"></i>${formatDate(record.visit_date)}</h3>
+                        <span style="font-size:.78rem;color:#94a3b8;">by ${record.doctor_name||'Unknown'}</span>
+                    </div>
+                    <p><strong>Diagnosis:</strong> ${record.diagnosis||'-'}</p>
+                    <p><strong>Treatment:</strong> ${record.treatment_plan||'-'}</p>
+                    <p><strong>Prescribed Medicine:</strong> ${record.prescribed_medicine||'-'}</p>
+                    ${record.notes ? `<p><strong>Notes:</strong> ${record.notes}</p>` : ''}
+                    ${editBtn}
+                </div>`;
+            });
+        })
+        .catch(function() {
+            document.getElementById('history-list').innerHTML = '<p style="color:red;padding:1rem;">Error loading records.</p>';
+        });
+
+    function formatDate(dateStr) {
+        if (!dateStr) return '-';
+        const d = new Date(dateStr);
+        return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    }
+
+    // ── Portal access ──────────────────────────────────────────────────────
+    function loadPortalStatus(patientId, numericId) {
+        fetch('api/users/get_patient_accounts.php')
+            .then(r => r.json())
+            .then(function(accounts) {
+                const section = document.getElementById('portal-access-section');
+                section.style.display = '';
+
+                if (!Array.isArray(accounts)) return;
+                const existing = accounts.find(function(a){ return String(a.patient_id) === String(patientId); });
+
+                if (existing) {
+                    document.getElementById('portal-has-account').style.display = '';
+                    document.getElementById('portal-create-form').style.display  = 'none';
+                    document.getElementById('existing-username').textContent = existing.username;
+                } else {
+                    document.getElementById('portal-has-account').style.display = 'none';
+                    document.getElementById('portal-create-form').style.display  = '';
+                    document.getElementById('portal-patient-id').value = patientId;
+                }
+            })
+            .catch(function() {
+                // Non-admin roles can't call get_patient_accounts — hide section silently
+                document.getElementById('portal-access-section').style.display = 'none';
+            });
+    }
+
+    // Portal account creation form
+    const portalForm = document.getElementById('portalAccountForm');
+    if (portalForm) {
+        portalForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+            btn.disabled = true;
+            const pwd = document.getElementById('portal-password').value;
+            try {
+                const res  = await fetch('api/users/create_patient_account.php', { method:'POST', body:new FormData(this) });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    // Show credentials panel
+                    document.getElementById('portal-create-form').style.display = 'none';
+                    document.getElementById('portal-credentials').style.display = '';
+                    document.getElementById('cred-patient-id').textContent = '#' + String(patientId).padStart(5,'0');
+                    document.getElementById('cred-username').textContent   = data.username;
+                    document.getElementById('cred-password').textContent   = pwd;
+                    showToast('Portal account created!', 'success');
+                } else {
+                    showToast('Error: ' + data.message, 'error');
+                    btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Portal Account';
+                    btn.disabled = false;
+                }
+            } catch(err) {
+                showToast('Network error.', 'error');
+                btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Portal Account';
+                btn.disabled = false;
+            }
+        });
+    }
+
+    function generatePassword() {
+        const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#!';
+        let pwd = '';
+        for (let i = 0; i < 8; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+        document.getElementById('portal-password').value = pwd;
+    }
+
+    function printCredentials() {
+        const pid  = document.getElementById('cred-patient-id').textContent;
+        const user = document.getElementById('cred-username').textContent;
+        const pwd  = document.getElementById('cred-password').textContent;
+        const name = document.getElementById('patient-name-title').textContent;
+        const pw   = window.open('', '_blank');
+        pw.document.write(`<!DOCTYPE html><html><head><title>Portal Credentials</title>
+        <style>body{font-family:sans-serif;padding:40px;max-width:500px;margin:0 auto;}
+        h2{color:#0891b2;} table{width:100%;border-collapse:collapse;margin-top:20px;}
+        td{padding:10px;border-bottom:1px solid #e2e8f0;font-size:15px;}
+        td:first-child{color:#64748b;width:140px;} strong{color:#1e293b;}
+        .footer{margin-top:30px;font-size:12px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:15px;}
+        </style></head><body>
+        <h2><i>CareStream PMS</i></h2>
+        <p>Patient Portal Login Credentials for <strong>${name}</strong></p>
+        <table>
+            <tr><td>Login Page:</td><td><strong>patient_login.php</strong></td></tr>
+            <tr><td>Patient ID:</td><td><strong>${pid}</strong></td></tr>
+            <tr><td>Username:</td><td><strong>${user}</strong></td></tr>
+            <tr><td>Password:</td><td><strong>${pwd}</strong></td></tr>
+        </table>
+        <div class="footer">Please keep these credentials safe. You can change your password after logging in.</div>
+        <script>window.print();<\/script></body></html>`);
+        pw.document.close();
+    }
+
+    function showToast(msg, type) {
+        const t = document.createElement('div');
+        t.textContent = msg;
+        t.style.cssText = `position:fixed;bottom:20px;right:20px;z-index:99999;padding:12px 20px;border-radius:8px;font-size:.9rem;font-weight:500;box-shadow:0 4px 15px rgba(0,0,0,.2);background:${type==='success'?'#22c55e':'#ef4444'};color:white;`;
+        document.body.appendChild(t);
+        setTimeout(function() { t.remove(); }, 3500);
+    }
+
+    // ── Billing for this patient ───────────────────────────────────────────
+    function loadPatientBilling(pid) {
+        fetch('api/billing/get_billing.php?patient_id=' + pid)
+            .then(r => r.json())
+            .then(function(data) {
+                const tbody   = document.getElementById('patient-billing-body');
+                const countEl = document.getElementById('billing-count');
+                if (!tbody) return;
+                if (!Array.isArray(data) || !data.length) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">No invoices found.</td></tr>';
+                    if (countEl) countEl.textContent = '';
+                    return;
+                }
+                const totalPaid = data.filter(b => b.status === 'paid').reduce((s,b) => s + parseFloat(b.amount||0), 0);
+                if (countEl) countEl.textContent = data.length + ' invoice' + (data.length !== 1 ? 's' : '') + ' · ETB ' + totalPaid.toFixed(2) + ' paid';
+                const statusColors = { paid:'#22c55e', pending:'#f59e0b', cancelled:'#94a3b8' };
+                tbody.innerHTML = '';
+                data.forEach(function(b) {
+                    const sc = statusColors[b.status] || '#94a3b8';
+                    tbody.innerHTML += `<tr>
+                        <td><strong>#INV-${b.id}</strong></td>
+                        <td>ETB ${parseFloat(b.amount||0).toFixed(2)}</td>
+                        <td style="text-transform:capitalize;">${(b.billing_type||'other').replace('_',' ')}</td>
+                        <td>${b.description||'-'}</td>
+                        <td><span style="background:${sc}20;color:${sc};padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600;">${b.status}</span></td>
+                        <td>${formatDate(b.created_at)}</td>
+                        <td>${b.paid_at ? formatDate(b.paid_at) : '-'}</td>
+                    </tr>`;
+                });
+            })
+            .catch(function() {
+                const tbody = document.getElementById('patient-billing-body');
+                if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">Error loading billing.</td></tr>';
+            });
+    }
+
+    // ── Appointments for this patient ──────────────────────────────────────
+    function loadPatientAppointments(pid) {        fetch('api/appointments/get_appointment.php?patient_id=' + pid)
+            .then(r => r.json())
+            .then(function(data) {
+                const tbody   = document.getElementById('patient-appt-body');
+                const countEl = document.getElementById('appt-count');
+                if (!tbody) return;
+                if (!Array.isArray(data) || !data.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:1.5rem;">No appointments found.</td></tr>';
+                    if (countEl) countEl.textContent = '0 appointments';
+                    return;
+                }
+                if (countEl) countEl.textContent = data.length + ' appointment' + (data.length !== 1 ? 's' : '');
+                const statusColors = { pending:'#f59e0b', scheduled:'#3b82f6', confirmed:'#3b82f6', completed:'#22c55e', cancelled:'#94a3b8' };
+                const statusLabels = { pending:'Pending', scheduled:'Scheduled', confirmed:'Scheduled', completed:'Completed', cancelled:'Cancelled' };
+                const bookedLabels = { patient:'Patient Request', doctor:'Doctor (Follow-up)', receptionist:'Reception' };
+                tbody.innerHTML = '';
+                data.forEach(function(a) {
+                    const sc = statusColors[a.status] || '#94a3b8';
+                    const sl = statusLabels[a.status] || a.status;
+                    const bl = bookedLabels[a.requested_by] || (a.requested_by || 'Reception');
+                    tbody.innerHTML += `<tr>
+                        <td>${formatDate(a.appointment_date)}</td>
+                        <td>${a.doctor_name || '-'}</td>
+                        <td>${a.reason || '-'}</td>
+                        <td><span style="background:${sc}20;color:${sc};padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600;">${sl}</span></td>
+                        <td style="font-size:.78rem;color:#64748b;">${bl}</td>
+                    </tr>`;
+                });
+            })
+            .catch(function() {
+                const tbody = document.getElementById('patient-appt-body');
+                if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:red;">Error loading appointments.</td></tr>';
+            });
+    }
+
+    // ── Lab Tests for this patient ─────────────────────────────────────────
+    function loadPatientLabTests(pid) {
+        fetch('api/lab/get_tests.php?patient_id=' + pid)
+            .then(r => r.json())
+            .then(function(data) {
+                const tbody  = document.getElementById('patient-lab-body');
+                const countEl = document.getElementById('lab-count');
+                if (!Array.isArray(data) || !data.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:1.5rem;">No lab tests found.</td></tr>';
+                    if (countEl) countEl.textContent = '0 tests';
+                    return;
+                }
+                if (countEl) countEl.textContent = data.length + ' test' + (data.length !== 1 ? 's' : '');
+                const statusColors = { requested:'#f59e0b', in_progress:'#3b82f6', completed:'#22c55e', cancelled:'#94a3b8' };
+                tbody.innerHTML = '';
+                data.forEach(function(t) {
+                    const sc = statusColors[t.status] || '#94a3b8';
+                    const resultCell = t.result
+                        ? `<span style="color:#065f46;font-size:.82rem;"><i class="fas fa-file-medical" style="color:#0f766e;"></i> ${t.result}</span>`
+                        : `<span style="color:#94a3b8;font-size:.8rem;">Pending</span>`;
+                    tbody.innerHTML += `<tr>
+                        <td><strong>${t.test_name}</strong>${t.notes ? `<div style="font-size:.75rem;color:#94a3b8;">${t.notes}</div>` : ''}</td>
+                        <td>${t.doctor_name || 'N/A'}</td>
+                        <td style="font-size:.8rem;">${formatDate(t.requested_at)}</td>
+                        <td><span style="background:${sc}20;color:${sc};padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600;">${t.status.replace('_',' ')}</span></td>
+                        <td>${resultCell}</td>
+                    </tr>`;
+                });
+            })
+            .catch(function() {
+                document.getElementById('patient-lab-body').innerHTML = '<tr><td colspan="5" style="color:red;text-align:center;">Error loading lab tests.</td></tr>';
+            });
+    }
+
+    // ── Prescriptions for this patient ─────────────────────────────────────
+    function loadPatientPrescriptions(pid) {
+        fetch('api/prescriptions/get_prescriptions.php?patient_id=' + pid)
+            .then(r => r.json())
+            .then(function(data) {
+                const container = document.getElementById('patient-rx-list');
+                const countEl   = document.getElementById('rx-count');
+                if (!Array.isArray(data) || !data.length) {
+                    container.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:2rem;">No prescriptions found.</p>';
+                    if (countEl) countEl.textContent = '0 prescriptions';
+                    return;
+                }
+                if (countEl) countEl.textContent = data.length + ' prescription' + (data.length !== 1 ? 's' : '');
+                const statusColors = { pending:'#f59e0b', dispensed:'#22c55e', cancelled:'#94a3b8' };
+                container.innerHTML = '';
+                data.forEach(function(rx) {
+                    const sc    = statusColors[rx.status] || '#f59e0b';
+                    const items = (rx.items || []).map(function(i) {
+                        return `<tr>
+                            <td><strong>${i.medicine_name}</strong></td>
+                            <td>${i.dosage || '-'}</td>
+                            <td>${i.frequency || '-'}</td>
+                            <td>${i.duration || '-'}</td>
+                            <td>${i.quantity}</td>
+                        </tr>`;
+                    }).join('');
+                    container.innerHTML += `
+                    <div style="background:#f8fafc;border-radius:8px;padding:1rem;margin-bottom:.75rem;border-left:3px solid ${sc};">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem;">
+                            <div>
+                                <strong style="color:#1e293b;">Prescription #${rx.id}</strong>
+                                <span style="font-size:.78rem;color:#64748b;margin-left:8px;">Dr. ${rx.doctor_name || 'N/A'} · ${formatDate(rx.created_at)}</span>
+                            </div>
+                            <span style="background:${sc}20;color:${sc};padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600;">${rx.status}</span>
+                        </div>
+                        ${rx.notes ? `<p style="font-size:.82rem;color:#64748b;margin-bottom:.5rem;font-style:italic;">"${rx.notes}"</p>` : ''}
+                        ${items ? `<table class="data-table" style="margin-top:.5rem;font-size:.82rem;">
+                            <thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Qty</th></tr></thead>
+                            <tbody>${items}</tbody>
+                        </table>` : '<p style="font-size:.82rem;color:#94a3b8;">No medicines listed.</p>'}
+                        ${rx.status === 'dispensed' ? `<p style="font-size:.78rem;color:#22c55e;margin-top:.4rem;"><i class="fas fa-check-circle"></i> Dispensed on ${formatDate(rx.dispensed_at)}</p>` : ''}
+                    </div>`;
+                });
+            })
+            .catch(function() {
+                document.getElementById('patient-rx-list').innerHTML = '<p style="color:red;padding:1rem;">Error loading prescriptions.</p>';
+            });
+    }
+});
+</script>
+
+<!-- EDIT RECORD MODAL -->
+<div id="editRecordModal" class="modal">
+    <div class="modal-box">
+        <h2><i class="fas fa-edit" style="color:#f59e0b;margin-right:8px;"></i>Edit Visit Record</h2>
+        <form id="editRecordForm" onsubmit="return false;">
+            <input type="hidden" id="edit-record-id">
+            <label style="font-size:.82rem;color:var(--gray);display:block;margin-bottom:4px;">Diagnosis *</label>
+            <textarea id="edit-rec-diagnosis" required style="height:80px;" placeholder="Enter diagnosis..."></textarea>
+            <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;">Treatment Plan</label>
+            <textarea id="edit-rec-treatment" style="height:80px;" placeholder="Treatment plan..."></textarea>
+            <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;">Prescribed Medicine</label>
+            <input type="text" id="edit-rec-meds" placeholder="e.g. Paracetamol 500mg">
+            <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;">Additional Notes</label>
+            <textarea id="edit-rec-notes" style="height:60px;" placeholder="Any additional notes..."></textarea>
+            <div class="modal-footer">
+                <button type="button" id="edit-record-save-btn" class="btn-primary full-width" style="background:#f59e0b;" onclick="submitEditRecord()">
+                    <i class="fas fa-save"></i> Update Record
+                </button>
+                <button type="button" class="btn-cancel" onclick="document.getElementById('editRecordModal').style.display='none'">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditRecord(id, diagnosis, treatment, meds, notes) {
+    document.getElementById('edit-record-id').value        = id;
+    document.getElementById('edit-rec-diagnosis').value    = diagnosis;
+    document.getElementById('edit-rec-treatment').value    = treatment;
+    document.getElementById('edit-rec-meds').value         = meds;
+    document.getElementById('edit-rec-notes').value        = notes;
+    document.getElementById('editRecordModal').style.display = 'block';
+}
+
+function submitEditRecord() {
+    const recordId  = document.getElementById('edit-record-id').value;
+    const diagnosis = document.getElementById('edit-rec-diagnosis').value.trim();
+    const treatment = document.getElementById('edit-rec-treatment').value.trim();
+    const meds      = document.getElementById('edit-rec-meds').value.trim();
+    const notes     = document.getElementById('edit-rec-notes').value.trim();
+    const btn       = document.getElementById('edit-record-save-btn');
+
+    if (!diagnosis) { showToast('Diagnosis is required.', 'error'); return; }
+
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+    btn.disabled  = true;
+
+    const fd = new FormData();
+    fd.append('record_id',           recordId);
+    fd.append('diagnosis',           diagnosis);
+    fd.append('treatment_plan',      treatment);
+    fd.append('prescribed_medicine', meds);
+    fd.append('notes',               notes);
+
+    fetch('api/patients/update_medical_record.php', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(function(data) {
+            if (data.status === 'success') {
+                document.getElementById('editRecordModal').style.display = 'none';
+                showToast('Record updated successfully!', 'success');
+                setTimeout(function() { location.reload(); }, 900);
+            } else {
+                showToast('Error: ' + data.message, 'error');
+            }
+        })
+        .catch(function() { showToast('Network error. Please try again.', 'error'); })
+        .finally(function() {
+            btn.innerHTML = '<i class="fas fa-save"></i> Update Record';
+            btn.disabled  = false;
+        });
+}
+</script>
+</body>
+</html>
+
+

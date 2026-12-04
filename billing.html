@@ -1,0 +1,607 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing | HealthCare PMS</title>
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>if(window.location.protocol==='file:')window.location.href='http://localhost/pms/billing.html';</script>
+</head>
+<body>
+<div class="dashboard-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.php" class="sidebar-logo">
+                <div class="sidebar-logo-icon"><i class="fas fa-heart-pulse"></i></div>
+                <div class="sidebar-logo-text">HealthCare <span>PMS</span></div>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="dashboard.php"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="dashboard.php#patients-section"><i class="fas fa-user-injured"></i> Patients</a></li>
+                <li><a href="dashboard.php#appointments-section"><i class="fas fa-calendar-check"></i> Appointments</a></li>
+                <li><a href="dashboard.php#emergency-section"><i class="fas fa-ambulance"></i> Emergency</a></li>
+                <li><a href="billing.html" class="active"><i class="fas fa-file-invoice-dollar"></i> Billing</a></li>
+                <li><a href="dashboard.php#room-section"><i class="fas fa-bed"></i> Rooms</a></li>
+                <li><a href="#" onclick="logout();return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-header">
+            <div>
+                <span>Billing | <strong id="welcome-user">User</strong></span>
+                <span id="role-label" style="margin-left:10px;font-size:.8rem;padding:3px 10px;border-radius:20px;background:#e0f2fe;color:#0369a1;"></span>
+            </div>
+            <button onclick="openBillModal()" class="btn-primary" style="font-size:.85rem;padding:.5rem 1rem;">
+                <i class="fas fa-plus"></i> Create Invoice
+            </button>
+        </div>
+
+        <div id="bill-msg" style="display:none;" class="alert"></div>
+
+        <!-- â”€â”€ LIVE EMERGENCY FEED â”€â”€ -->
+        <div class="recent-table-container" style="margin-bottom:1.5rem;border-left:4px solid #ef4444;">
+            <div class="section-header">
+                <h2><i class="fas fa-ambulance" style="color:#ef4444;margin-right:6px;"></i>Live Emergency Cases</h2>
+                <button onclick="loadEmergencyCases()" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:.82rem;">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div style="background:#fef2f2;border-radius:8px;padding:.65rem 1rem;margin-bottom:.75rem;font-size:.83rem;color:#991b1b;border-left:3px solid #ef4444;">
+                <i class="fas fa-info-circle"></i>
+                Create an emergency bill for each active case. The patient can only be discharged after the bill is marked as paid.
+            </div>
+            <div id="emergency-billing-feed" class="emergency-grid" style="padding:.25rem 0;">
+                <div style="text-align:center;color:#94a3b8;padding:2rem;grid-column:1/-1;">Loading...</div>
+            </div>
+        </div>
+
+        <!-- â”€â”€ PENDING PRESCRIPTIONS â”€â”€ -->
+        <div class="recent-table-container" style="margin-bottom:1.5rem;">
+            <div class="section-header">
+                <h2><i class="fas fa-prescription-bottle-alt" style="color:#7c3aed;margin-right:6px;"></i>Prescriptions Awaiting Billing</h2>
+                <button onclick="loadPendingServices()" style="background:none;border:none;color:#7c3aed;cursor:pointer;font-size:.82rem;">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div style="background:#fdf4ff;border-radius:8px;padding:.65rem 1rem;margin-bottom:.75rem;font-size:.83rem;color:#6b21a8;border-left:3px solid #7c3aed;">
+                <i class="fas fa-info-circle"></i>
+                These prescriptions were written by a doctor. Create a bill for each one so the pharmacist can dispense the medicines after payment.
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Rx #</th><th>Patient</th><th>Doctor</th><th>Medicines</th><th>Date</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="pending-rx-body">
+                    <tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- â”€â”€ PENDING LAB TESTS â”€â”€ -->
+        <div class="recent-table-container" style="margin-bottom:1.5rem;">
+            <div class="section-header">
+                <h2><i class="fas fa-flask" style="color:#0f766e;margin-right:6px;"></i>Lab Tests Awaiting Billing</h2>
+                <button onclick="loadPendingServices()" style="background:none;border:none;color:#0f766e;cursor:pointer;font-size:.82rem;">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div style="background:#f0fdfa;border-radius:8px;padding:.65rem 1rem;margin-bottom:.75rem;font-size:.83rem;color:#065f46;border-left:3px solid #0f766e;">
+                <i class="fas fa-info-circle"></i>
+                These lab tests were requested by a doctor. Create a bill for each one so the lab technician can process the test after payment.
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Test #</th><th>Patient</th><th>Doctor</th><th>Test Name</th><th>Requested</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="pending-lab-body">
+                    <tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- â”€â”€ ALL INVOICES â”€â”€ -->
+        <div class="recent-table-container">
+            <div class="section-header">
+                <h2><i class="fas fa-file-invoice-dollar" style="color:var(--primary);margin-right:6px;"></i>All Invoices & Payments</h2>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Invoice ID</th><th>Patient</th><th>Amount (ETB)</th><th>Type</th><th>Description</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="billing-table-body">
+                    <tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<!-- Create Invoice Modal -->
+<div id="billModal" class="modal">
+    <div class="modal-box">
+        <h2><i class="fas fa-file-invoice-dollar" style="color:var(--primary);margin-right:8px;"></i>Generate Invoice</h2>
+        <form id="billForm">
+            <input type="hidden" id="bill-ref-id" name="ref_id" value="">
+            <label style="font-size:.85rem;color:var(--gray);margin-bottom:4px;display:block;">Patient *</label>
+            <select name="patient_id" id="bill-patient-select" required>
+                <option value="">-- Select Patient --</option>
+            </select>
+
+            <label style="font-size:.85rem;color:var(--gray);margin-bottom:4px;display:block;margin-top:.75rem;">Service Type *</label>
+            <select id="bill-service-type" onchange="applyServicePreset(this.value)" required>
+                <option value="">-- Select Service --</option>
+                <option value="consultation|Consultation Fee|200">Consultation â€” ETB 200</option>
+                <option value="lab_test|Lab Test Fee|350">Lab Test â€” ETB 350</option>
+                <option value="prescription|Prescription / Medicines|150">Prescription / Medicines â€” ETB 150</option>
+                <option value="emergency|Emergency Service|800">Emergency Service â€” ETB 800</option>
+                <option value="room|Room / Admission Fee|500">Room / Admission â€” ETB 500</option>
+                <option value="other|Other Service|0">Other (enter manually)</option>
+            </select>
+
+            <label style="font-size:.85rem;color:var(--gray);margin-bottom:4px;display:block;margin-top:.75rem;">Amount (ETB) *</label>
+            <div style="position:relative;">
+                <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#64748b;font-weight:600;font-size:.9rem;">ETB</span>
+                <input type="number" step="0.01" min="0.01" name="amount" id="bill-amount"
+                    placeholder="0.00" required style="padding-left:46px;">
+            </div>
+
+            <label style="font-size:.85rem;color:var(--gray);margin-bottom:4px;display:block;margin-top:.75rem;">Description</label>
+            <textarea name="description" id="bill-description" placeholder="Service details..." style="height:70px;"></textarea>
+            <div class="modal-footer">
+                <button type="submit" class="btn-primary full-width"><i class="fas fa-check"></i> Generate Bill</button>
+                <button type="button" class="btn-cancel" onclick="closeModal('billModal')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script>
+'use strict';
+window._invoices = [];
+
+// â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatDate(d) { if (!d) return '-'; return new Date(d).toLocaleDateString(); }
+function formatTime(d) {
+    if (!d) return '-';
+    return new Date(d).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+}
+
+// â”€â”€ Service type preset â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function applyServicePreset(val) {
+    if (!val) return;
+    const parts = val.split('|');
+    if (parts.length < 3) return;
+    const amount = parseFloat(parts[2]);
+    document.getElementById('bill-amount').value      = amount > 0 ? amount : '';
+    document.getElementById('bill-description').value = parts[1];
+}
+
+// â”€â”€ Open invoice modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function openBillModal(opts) {
+    // Reset fields first
+    document.getElementById('bill-service-type').value = '';
+    document.getElementById('bill-ref-id').value       = '';
+    document.getElementById('bill-amount').value       = '';
+    document.getElementById('bill-description').value  = '';
+
+    // Load patient list â€” registered patients only (walk-ins are in the list too via patients table)
+    fetch('api/patients/get_patients.php').then(r => r.json()).then(function(data) {
+        const sel = document.getElementById('bill-patient-select');
+        sel.innerHTML = '<option value="">-- Select Patient --</option>';
+        if (Array.isArray(data)) {
+            data.forEach(function(p) {
+                const label = p.is_walkin
+                    ? p.name + ' (Walk-in #' + p.id + ')'
+                    : p.name + ' (ID:' + p.id + ')';
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = label;
+                if (p.is_walkin) opt.style.color = '#92400e';
+                sel.appendChild(opt);
+            });
+        }
+        if (opts && opts.patient_id) sel.value = opts.patient_id;
+    });
+
+    // Pre-fill from caller
+    if (opts) {
+        const typeEl = document.getElementById('bill-service-type');
+        if (opts.billing_type) {
+            for (let i = 0; i < typeEl.options.length; i++) {
+                if (typeEl.options[i].value.startsWith(opts.billing_type + '|')) {
+                    typeEl.value = typeEl.options[i].value;
+                    break;
+                }
+            }
+        }
+        if (opts.ref_id) document.getElementById('bill-ref-id').value      = opts.ref_id;
+        if (opts.amount) document.getElementById('bill-amount').value       = opts.amount;
+        if (opts.desc)   document.getElementById('bill-description').value  = opts.desc;
+    }
+    openModal('billModal');
+}
+
+// â”€â”€ Quick-bill helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function billPrescription(rx_id, patient_id, patient_name, medicines) {
+    openBillModal({ patient_id, billing_type:'prescription', ref_id:rx_id, amount:150,
+        desc:'Prescription #' + rx_id + ' â€” ' + (medicines || 'Medicines') });
+}
+function billLabTest(lab_id, patient_id, patient_name, test_name) {
+    openBillModal({ patient_id, billing_type:'lab_test', ref_id:lab_id, amount:350,
+        desc:'Lab Test #' + lab_id + ' â€” ' + (test_name || 'Lab Test') });
+}
+function billEmergency(patient_id, patient_name, case_id) {
+    openBillModal({ patient_id, billing_type:'emergency', ref_id:case_id, amount:800,
+        desc:'Emergency Service â€” Case #' + case_id + ' (' + patient_name + ')' });
+}
+
+// â”€â”€ Mark paid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function markPaid(id) {
+    if (!confirm('Mark invoice #INV-' + id + ' as paid?')) return;
+    const fd = new FormData();
+    fd.append('id', id);
+    fetch('api/billing/mark_paid.php', { method:'POST', body:fd })
+        .then(r => r.json())
+        .then(function(data) {
+            if (data.status === 'success') {
+                showToast('Invoice marked as paid!', 'success');
+                loadBilling();
+                loadPendingServices();
+                loadEmergencyCases();
+            } else {
+                showToast('Error: ' + data.message, 'error');
+            }
+        });
+}
+
+// Mark the pending bill as paid directly from the emergency card
+function markEmergencyPaid(patient_id) {
+    if (!confirm('Mark the pending bill for this patient as paid?')) return;
+    const fd = new FormData();
+    fd.append('patient_id', patient_id);
+    fetch('api/billing/mark_paid_by_patient.php', { method:'POST', body:fd })
+        .then(r => r.json())
+        .then(function(data) {
+            if (data.status === 'success') {
+                showToast(data.message || 'Bill marked as paid!', 'success');
+                loadEmergencyCases();
+                loadBilling();
+            } else {
+                showToast(data.message || 'Error marking bill as paid.', 'error');
+            }
+        })
+        .catch(function() {
+            showToast('Network error. Please try again.', 'error');
+        });
+}
+
+// â”€â”€ Discharge from billing page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function dischargeEmergency(case_id, patient_id) {
+    if (!confirm('Discharge this patient from emergency? This cannot be undone.')) return;
+    const fd = new FormData();
+    fd.append('case_id',    case_id);
+    fd.append('patient_id', patient_id);
+    fetch('api/emergency/discharge_emergency.php', { method:'POST', body:fd })
+        .then(r => r.json())
+        .then(function(data) {
+            if (data.status === 'success') {
+                showToast('Patient discharged successfully.', 'success');
+                loadEmergencyCases();
+                loadBilling();
+            } else {
+                showToast('Error: ' + data.message, 'error');
+            }
+        })
+        .catch(function() { showToast('Network error.', 'error'); });
+}
+
+// â”€â”€ Print invoice â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function printInvoice(idx) {
+    const b = window._invoices[idx]; if (!b) return;
+    const pw  = window.open('', '_blank');
+    const amt = 'ETB ' + parseFloat(b.amount).toFixed(2);
+    const typeLabels = { consultation:'Consultation', prescription:'Prescription',
+        lab_test:'Lab Test', room:'Room/Admission', emergency:'Emergency', other:'Other' };
+    pw.document.write(
+        '<!DOCTYPE html><html><head><title>Receipt #INV-' + b.id + '</title>' +
+        '<style>body{font-family:sans-serif;padding:40px;color:#333;max-width:600px;margin:0 auto}' +
+        '.hdr{text-align:center;border-bottom:2px solid #1e293b;padding-bottom:15px;margin-bottom:25px}' +
+        '.detail{margin-bottom:8px;font-size:15px}.detail strong{display:inline-block;width:140px;color:#64748b}' +
+        '.amt{background:#f1f5f9;padding:15px 20px;border-radius:8px;font-size:1.3em;font-weight:700;color:#1e293b;margin:20px 0}' +
+        '.ftr{margin-top:40px;text-align:center;font-size:.85em;color:#94a3b8;border-top:1px solid #eee;padding-top:15px}' +
+        '</style></head><body>' +
+        '<div class="hdr"><h2>CARESTREAM PMS</h2><p style="color:#64748b">Official Payment Receipt</p></div>' +
+        '<div class="detail"><strong>Invoice No:</strong> #INV-' + b.id + '</div>' +
+        '<div class="detail"><strong>Date:</strong> ' + new Date().toLocaleDateString() + '</div>' +
+        '<div class="detail"><strong>Patient:</strong> ' + escHtml(b.patient_name||'N/A') + '</div>' +
+        '<div class="detail"><strong>Service Type:</strong> ' + (typeLabels[b.billing_type]||b.billing_type||'â€”') + '</div>' +
+        '<div class="detail"><strong>Description:</strong> ' + escHtml(b.description||'-') + '</div>' +
+        '<div class="detail"><strong>Status:</strong> ' + (b.status||'pending') + '</div>' +
+        '<div class="amt">Total: ' + amt + '</div>' +
+        '<div class="ftr"><p>Thank you for your payment. &nbsp;|&nbsp; CareStream PMS &nbsp;|&nbsp; All amounts in Ethiopian Birr (ETB)</p></div>' +
+        '<script>window.print();<\/script></body></html>'
+    );
+    pw.document.close();
+}
+
+// â”€â”€ Load emergency cases â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function loadEmergencyCases() {
+    fetch('api/emergency/get_active_cases.php')
+        .then(r => r.json())
+        .then(function(cases) {
+            const feed = document.getElementById('emergency-billing-feed');
+            if (!Array.isArray(cases) || !cases.length) {
+                feed.innerHTML =
+                    '<div style="text-align:center;color:#94a3b8;padding:2rem;grid-column:1/-1;">' +
+                    '<i class="fas fa-check-circle" style="color:#22c55e;margin-right:6px;"></i>' +
+                    'No active emergency cases.</div>';
+                return;
+            }
+
+            const triageColors = { Red:'#ef4444', Yellow:'#f59e0b', Green:'#22c55e' };
+            feed.innerHTML = '';
+
+            cases.forEach(function(c) {
+                const color      = triageColors[c.triage_level] || '#94a3b8';
+                const billPaid   = c.emergency_bill_paid;
+                const billExists = c.emergency_bill_exists;
+                const isWalkin   = c.is_walkin;
+                const room       = c.room_number || 'No room assigned';
+
+                // Patient type badge â€” clearly different for registered vs walk-in
+                const typeBadge = isWalkin
+                    ? '<span style="background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:20px;font-size:.7rem;font-weight:700;margin-left:5px;">' +
+                      '<i class="fas fa-user-clock"></i> Walk-in</span>'
+                    : '<span style="background:#eff6ff;color:#1d4ed8;padding:2px 7px;border-radius:20px;font-size:.7rem;font-weight:700;margin-left:5px;">' +
+                      '<i class="fas fa-id-card"></i> Registered</span>';
+
+                // Walk-in reminder note
+                const walkinNote = isWalkin
+                    ? '<div style="background:#fffbeb;border-radius:5px;padding:.3rem .6rem;font-size:.74rem;color:#92400e;margin-bottom:.5rem;">' +
+                      '<i class="fas fa-exclamation-triangle"></i> Walk-in â€” update full details after stabilisation</div>'
+                    : '';
+
+                // Action buttons â€” 3 states
+                let actionHtml;
+                if (billPaid) {
+                    actionHtml =
+                        '<div style="display:flex;gap:.4rem;">' +
+                        '<div style="flex:1;text-align:center;padding:.4rem;background:#f0fdf4;color:#166534;border-radius:6px;font-size:.76rem;font-weight:600;">' +
+                        '<i class="fas fa-check-circle"></i> Bill Paid</div>' +
+                        '<button onclick="dischargeEmergency(' + c.id + ',' + c.patient_id + ')" ' +
+                        'style="flex:1;padding:.4rem;background:#22c55e;color:white;border:none;border-radius:6px;cursor:pointer;font-size:.76rem;font-weight:600;">' +
+                        '<i class="fas fa-sign-out-alt"></i> Discharge</button>' +
+                        '</div>';
+                } else if (billExists) {
+                    actionHtml =
+                        '<div style="background:#fef3c7;border-radius:5px;padding:.3rem .6rem;font-size:.76rem;color:#92400e;margin-bottom:.4rem;text-align:center;">' +
+                        '<i class="fas fa-clock"></i> Bill pending payment</div>' +
+                        '<button onclick="markEmergencyPaid(' + c.patient_id + ')" ' +
+                        'style="width:100%;padding:.42rem;background:#f59e0b;color:white;border:none;border-radius:6px;cursor:pointer;font-size:.78rem;font-weight:600;">' +
+                        '<i class="fas fa-check"></i> Mark Bill as Paid</button>';
+                } else {
+                    actionHtml =
+                        '<button onclick="billEmergency(' + c.patient_id + ',\'' + escHtml(c.patient_name) + '\',' + c.id + ')" ' +
+                        'style="width:100%;padding:.48rem;background:#ef4444;color:white;border:none;border-radius:6px;cursor:pointer;font-size:.8rem;font-weight:600;margin-bottom:.35rem;">' +
+                        '<i class="fas fa-file-invoice-dollar"></i> Create Emergency Bill</button>' +
+                        '<div style="background:#fef2f2;border-radius:5px;padding:.3rem .6rem;font-size:.74rem;color:#991b1b;text-align:center;">' +
+                        '<i class="fas fa-lock"></i> Must pay before discharge</div>';
+                }
+
+                feed.innerHTML +=
+                    '<div style="background:white;border-radius:10px;padding:.9rem 1rem;' +
+                    'box-shadow:0 2px 8px rgba(0,0,0,.07);border-left:4px solid ' + color + ';">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.35rem;">' +
+                    '<div style="min-width:0;">' +
+                    '<strong style="color:#1e293b;font-size:.93rem;">' + escHtml(c.patient_name) + '</strong>' +
+                    typeBadge +
+                    '</div>' +
+                    '<span style="background:' + color + '20;color:' + color + ';padding:2px 9px;border-radius:20px;font-size:.73rem;font-weight:700;white-space:nowrap;margin-left:6px;">' +
+                    c.triage_level + '</span>' +
+                    '</div>' +
+                    '<div style="font-size:.79rem;color:#64748b;margin-bottom:.2rem;"><i class="fas fa-bed" style="margin-right:3px;"></i>' + escHtml(room) + '</div>' +
+                    '<div style="font-size:.77rem;color:#94a3b8;margin-bottom:.6rem;"><i class="fas fa-clock" style="margin-right:3px;"></i>Arrived: ' + formatTime(c.arrival_time) + '</div>' +
+                    walkinNote +
+                    actionHtml +
+                    '</div>';
+            });
+        })
+        .catch(function() {
+            document.getElementById('emergency-billing-feed').innerHTML =
+                '<div style="color:red;padding:1rem;grid-column:1/-1;">Error loading emergency cases. Check your session.</div>';
+        });
+}
+
+// â”€â”€ Load pending prescriptions and lab tests â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function loadPendingServices() {
+    fetch('api/billing/get_pending_services.php')
+        .then(r => r.json())
+        .then(function(data) {
+            if (data.status !== 'success') return;
+
+            const rxBody = document.getElementById('pending-rx-body');
+            const rxList = data.prescriptions || [];
+            if (!rxList.length) {
+                rxBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">No pending prescriptions.</td></tr>';
+            } else {
+                rxBody.innerHTML = '';
+                rxList.forEach(function(rx) {
+                    const billed        = parseInt(rx.already_billed) > 0;
+                    const pendingBillId = rx.pending_bill_id ? parseInt(rx.pending_bill_id) : null;
+                    const badge = billed
+                        ? '<span style="background:#fef3c720;color:#d97706;padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600;">Billed</span>'
+                        : '<span style="background:#fdf4ff;color:#7c3aed;padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600;">Needs Bill</span>';
+                    let btn;
+                    if (!billed) {
+                        btn = '<button onclick="billPrescription(' + rx.prescription_id + ',' + rx.patient_id + ',\'' + escHtml(rx.patient_name) + '\',\'' + escHtml(rx.medicines||'') + '\')" '
+                            + 'style="padding:4px 10px;background:#7c3aed;color:white;border:none;border-radius:5px;cursor:pointer;font-size:.78rem;">'
+                            + '<i class="fas fa-file-invoice-dollar"></i> Create Bill</button>';
+                    } else if (pendingBillId) {
+                        btn = '<button onclick="markPaid(' + pendingBillId + ')" '
+                            + 'style="padding:4px 10px;background:#22c55e;color:white;border:none;border-radius:5px;cursor:pointer;font-size:.78rem;">'
+                            + '<i class="fas fa-check"></i> Mark as Paid</button>';
+                    } else {
+                        btn = '<span style="font-size:.78rem;color:#22c55e;font-weight:600;"><i class="fas fa-check-circle"></i> Paid</span>';
+                    }
+                    rxBody.innerHTML +=
+                        '<tr><td><strong>#RX-' + rx.prescription_id + '</strong></td>' +
+                        '<td>' + escHtml(rx.patient_name) + '</td>' +
+                        '<td>' + escHtml(rx.doctor_name || 'N/A') + '</td>' +
+                        '<td style="font-size:.82rem;color:#64748b;">' + escHtml(rx.medicines || 'â€”') + '</td>' +
+                        '<td style="font-size:.8rem;">' + formatDate(rx.created_at) + '</td>' +
+                        '<td>' + badge + '</td><td>' + btn + '</td></tr>';
+                });
+            }
+
+            const labBody = document.getElementById('pending-lab-body');
+            const labList = data.lab_tests || [];
+            if (!labList.length) {
+                labBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">No pending lab tests.</td></tr>';
+            } else {
+                labBody.innerHTML = '';
+                labList.forEach(function(lt) {
+                    const billed        = parseInt(lt.already_billed) > 0;
+                    const pendingBillId = lt.pending_bill_id ? parseInt(lt.pending_bill_id) : null;
+                    const badge = billed
+                        ? '<span style="background:#fef3c720;color:#d97706;padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600;">Billed</span>'
+                        : '<span style="background:#f0fdfa;color:#0f766e;padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600;">Needs Bill</span>';
+                    let btn;
+                    if (!billed) {
+                        btn = '<button onclick="billLabTest(' + lt.lab_test_id + ',' + lt.patient_id + ',\'' + escHtml(lt.patient_name) + '\',\'' + escHtml(lt.test_name) + '\')" '
+                            + 'style="padding:4px 10px;background:#0f766e;color:white;border:none;border-radius:5px;cursor:pointer;font-size:.78rem;">'
+                            + '<i class="fas fa-file-invoice-dollar"></i> Create Bill</button>';
+                    } else if (pendingBillId) {
+                        btn = '<button onclick="markPaid(' + pendingBillId + ')" '
+                            + 'style="padding:4px 10px;background:#22c55e;color:white;border:none;border-radius:5px;cursor:pointer;font-size:.78rem;">'
+                            + '<i class="fas fa-check"></i> Mark as Paid</button>';
+                    } else {
+                        btn = '<span style="font-size:.78rem;color:#22c55e;font-weight:600;"><i class="fas fa-check-circle"></i> Paid</span>';
+                    }
+                    labBody.innerHTML +=
+                        '<tr><td><strong>#LAB-' + lt.lab_test_id + '</strong></td>' +
+                        '<td>' + escHtml(lt.patient_name) + '</td>' +
+                        '<td>' + escHtml(lt.doctor_name || 'N/A') + '</td>' +
+                        '<td><strong>' + escHtml(lt.test_name) + '</strong></td>' +
+                        '<td style="font-size:.8rem;">' + formatDate(lt.requested_at) + '</td>' +
+                        '<td>' + badge + '</td><td>' + btn + '</td></tr>';
+                });
+            }
+        })
+        .catch(function() {
+            document.getElementById('pending-rx-body').innerHTML  = '<tr><td colspan="7" style="color:red;text-align:center;">Error loading prescriptions.</td></tr>';
+            document.getElementById('pending-lab-body').innerHTML = '<tr><td colspan="7" style="color:red;text-align:center;">Error loading lab tests.</td></tr>';
+        });
+}
+
+// â”€â”€ Load all invoices â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function loadBilling() {
+    fetch('api/billing/get_billing.php').then(r => r.json()).then(function(data) {
+        window._invoices = Array.isArray(data) ? data : [];
+        const tbody = document.getElementById('billing-table-body');
+        tbody.innerHTML = '';
+        if (!window._invoices.length) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">No invoices yet.</td></tr>';
+            return;
+        }
+        const typeLabels = { consultation:'Consultation', prescription:'Prescription', lab_test:'Lab Test', room:'Room', emergency:'Emergency', other:'Other' };
+        const typeColors = { consultation:'#3b82f6', prescription:'#7c3aed', lab_test:'#0f766e', room:'#8b5cf6', emergency:'#ef4444', other:'#64748b' };
+        window._invoices.forEach(function(b, idx) {
+            const isPaid      = b.status === 'paid';
+            const isCancelled = b.status === 'cancelled';
+            const statusColor = isPaid ? '#22c55e' : isCancelled ? '#94a3b8' : '#ef4444';
+            const typeLabel   = typeLabels[b.billing_type] || (b.billing_type || 'â€”');
+            const typeColor   = typeColors[b.billing_type] || '#64748b';
+            const amtDisplay  = 'ETB ' + parseFloat(b.amount).toFixed(2);
+            let actions = '<button onclick="printInvoice(' + idx + ')" style="padding:4px 8px;background:#6c757d;color:white;border:none;border-radius:4px;cursor:pointer;font-size:.75rem;"><i class="fas fa-print"></i> Print</button>';
+            if (!isPaid && !isCancelled) {
+                actions += ' <button onclick="markPaid(' + b.id + ')" style="padding:4px 8px;background:#22c55e;color:white;border:none;border-radius:4px;cursor:pointer;font-size:.75rem;"><i class="fas fa-check"></i> Mark Paid</button>';
+            }
+            tbody.innerHTML +=
+                '<tr>' +
+                '<td><strong>#INV-' + b.id + '</strong></td>' +
+                '<td>' + escHtml(b.patient_name||'N/A') + '</td>' +
+                '<td><strong>' + amtDisplay + '</strong></td>' +
+                '<td><span style="background:' + typeColor + '20;color:' + typeColor + ';padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600;">' + typeLabel + '</span></td>' +
+                '<td style="font-size:.82rem;">' + escHtml(b.description||'â€”') + '</td>' +
+                '<td><span class="status-badge" style="background:' + statusColor + '20;color:' + statusColor + ';">' + (b.status||'pending') + '</span></td>' +
+                '<td style="display:flex;gap:4px;flex-wrap:wrap;">' + actions + '</td>' +
+                '</tr>';
+        });
+    }).catch(function() {
+        document.getElementById('billing-table-body').innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">Error loading invoices</td></tr>';
+    });
+}
+
+// â”€â”€ Page init â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+document.addEventListener('DOMContentLoaded', function() {
+    // Check session first
+    fetch('api/auth/session.php').then(r => r.json()).then(function(s) {
+        if (!s.loggedIn) { window.location.href = 'login.php'; return; }
+        if (s.role !== 'receptionist' && s.role !== 'admin') {
+            window.location.href = 'dashboard.php?error=unauthorized'; return;
+        }
+        const el = document.getElementById('welcome-user');
+        if (el) el.textContent = s.username;
+        const roleLabel = document.getElementById('role-label');
+        if (roleLabel) {
+            roleLabel.textContent = s.role === 'admin' ? 'Administrator' : 'Receptionist';
+        }
+        // Load all sections after auth confirmed
+        loadEmergencyCases();
+        loadPendingServices();
+        loadBilling();
+    }).catch(function() { window.location.href = 'login.php'; });
+
+    // Invoice form submit
+    const billForm = document.getElementById('billForm');
+    if (billForm) {
+        billForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+            btn.disabled = true;
+
+            const typeVal     = document.getElementById('bill-service-type').value;
+            const parts       = typeVal ? typeVal.split('|') : [];
+            const billingType = parts[0] || 'other';
+            const refId       = document.getElementById('bill-ref-id').value || '';
+
+            const fd = new FormData(this);
+            fd.set('billing_type', billingType);
+            if (refId) fd.set('ref_id', refId);
+
+            try {
+                const res  = await fetch('api/billing/create_invoice.php', { method:'POST', body:fd });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    closeModal('billModal');
+                    showToast('Invoice created!', 'success');
+                    loadEmergencyCases();
+                    loadPendingServices();
+                    loadBilling();
+                } else {
+                    showToast('Error: ' + data.message, 'error');
+                }
+            } catch(err) {
+                showToast('Network error.', 'error');
+            } finally {
+                btn.innerHTML = '<i class="fas fa-check"></i> Generate Bill';
+                btn.disabled = false;
+            }
+        });
+    }
+});
+</script>
+
+</body>
+</html>
+

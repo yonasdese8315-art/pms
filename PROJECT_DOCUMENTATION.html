@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareStream PMS — Project Documentation</title>
+<style>
+* { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── PRINT SETTINGS ── */
+@page { size: A4; margin: 12mm 12mm 12mm 12mm; }
+@media print {
+  body { font-size: 8.5pt !important; line-height: 1.35 !important; background: #fff !important; }
+  .container { padding: 0 !important; box-shadow: none !important; max-width: 100% !important; }
+  h2 { font-size: 11pt !important; margin: 10px 0 5px !important; }
+  h3 { font-size: 9.5pt !important; margin: 7px 0 4px !important; }
+  p  { font-size: 8.5pt !important; margin-bottom: 4px !important; }
+  table { font-size: 7.5pt !important; margin: 4px 0 8px !important; }
+  th  { padding: 4px 7px !important; }
+  td  { padding: 3px 7px !important; }
+  pre { font-size: 7pt !important; padding: 7px 10px !important; margin: 4px 0 7px !important; line-height: 1.3 !important; white-space: pre-wrap; word-break: break-word; }
+  code { font-size: 7pt !important; }
+  .cover { padding: 18px 0 14px !important; margin-bottom: 10px !important; }
+  .lb { font-size: 16px !important; padding: 8px 18px !important; margin-bottom: 10px !important; }
+  .cover h1 { font-size: 14pt !important; }
+  .cover .sub { font-size: 9pt !important; margin-bottom: 10px !important; }
+  .cm { padding: 8px 14px !important; font-size: 8pt !important; gap: 3px 14px !important; }
+  .toc { padding: 8px 14px !important; margin-bottom: 10px !important; }
+  .toc li { margin: 1px 0 !important; font-size: 8pt !important; }
+  .callout { padding: 5px 9px !important; margin: 5px 0 !important; font-size: 8pt !important; }
+  .steps li { margin-bottom: 4px !important; font-size: 8pt !important; }
+  .steps li::before { min-width: 16px !important; height: 16px !important; font-size: 8px !important; }
+  .ft { font-size: 7.5pt !important; padding: 7px 10px !important; line-height: 1.55 !important; }
+  hr { margin: 8px 0 !important; }
+  .footer { padding-top: 8px !important; margin-top: 12px !important; font-size: 7.5pt !important; }
+  .badge { font-size: 7.5pt !important; padding: 1px 5px !important; }
+  .sn { font-size: 7.5pt !important; padding: 1px 5px !important; }
+  thead { display: table-header-group; }
+  tr    { page-break-inside: avoid; }
+  h2, h3 { page-break-after: avoid; }
+  /* force colours */
+  th  { background-color: #1e3a8a !important; color: #fff !important; }
+  .ctbl th { background-color: #0f172a !important; color: #fff !important; }
+  pre { background-color: #0f172a !important; color: #e2e8f0 !important; }
+  pre code { color: #e2e8f0 !important; background: none !important; }
+  .sn { background-color: #2563eb !important; color: #fff !important; }
+  .lb { background-color: #1e3a8a !important; color: #fff !important; }
+  .steps li::before { background-color: #2563eb !important; color: #fff !important; }
+  .bb { background-color: #dbeafe !important; color: #1d4ed8 !important; }
+  .bg { background-color: #dcfce7 !important; color: #166534 !important; }
+  .bp { background-color: #ede9fe !important; color: #6d28d9 !important; }
+  .ba { background-color: #fef3c7 !important; color: #92400e !important; }
+  .bt { background-color: #ccfbf1 !important; color: #0f766e !important; }
+  .br { background-color: #fee2e2 !important; color: #991b1b !important; }
+  .ci { background-color: #eff6ff !important; }
+  .cw { background-color: #fffbeb !important; }
+  .cd { background-color: #fef2f2 !important; }
+  .cg { background-color: #f0fdf4 !important; }
+  .toc { background-color: #f8fafc !important; }
+  .cm  { background-color: #f1f5f9 !important; }
+  .ft  { background-color: #f8fafc !important; }
+  tr:nth-child(even) td { background-color: #f8fafc !important; }
+  .o1 { color: #16a34a !important; } .on { color: #d97706 !important; } .omn { color: #dc2626 !important; }
+  code { background-color: #eff6ff !important; color: #1d4ed8 !important; }
+}
+
+/* ── SCREEN STYLES ── */
+body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #1a1a2e; background: #f0f4f8; }
+.container { max-width: 900px; margin: 0 auto; background: #fff; padding: 34px 46px 48px; box-shadow: 0 2px 18px rgba(0,0,0,0.09); }
+.cover { text-align: center; padding: 44px 0 36px; border-bottom: 3px solid #2563eb; margin-bottom: 28px; }
+.lb { display: inline-block; background-color: #1e3a8a; color: #fff; font-size: 25px; font-weight: 800; padding: 14px 30px; border-radius: 10px; letter-spacing: 1px; margin-bottom: 20px; }
+.cover h1 { font-size: 22px; font-weight: 700; color: #1e3a8a; margin-bottom: 5px; }
+.cover .sub { font-size: 13px; color: #64748b; margin-bottom: 22px; }
+.cm { display: inline-grid; grid-template-columns: auto auto; gap: 5px 20px; text-align: left; background-color: #f1f5f9; border-radius: 8px; padding: 14px 22px; font-size: 12px; }
+.cm .lbl { font-weight: 600; color: #475569; } .cm .val { color: #1e3a8a; }
+h2 { font-size: 15.5px; font-weight: 700; color: #1e3a8a; border-left: 4px solid #2563eb; padding-left: 10px; margin: 28px 0 11px; }
+h3 { font-size: 13px; font-weight: 700; color: #1d4ed8; margin: 16px 0 6px; }
+p  { margin-bottom: 7px; font-size: 12.5px; }
+.toc { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 16px 24px; margin-bottom: 24px; }
+.toc h2 { margin-top: 0; border: none; padding: 0; font-size: 14px; }
+.toc ol { padding-left: 18px; } .toc li { margin: 3px 0; font-size: 12px; } .toc a { color: #2563eb; text-decoration: none; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 11.5px; }
+th { background-color: #1e3a8a; color: #fff; padding: 7px 10px; text-align: left; font-weight: 600; }
+td { padding: 6px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+tr:nth-child(even) td { background-color: #f8fafc; }
+pre { background-color: #0f172a; color: #e2e8f0; border-radius: 6px; padding: 12px 16px; font-size: 11px; line-height: 1.5; margin: 8px 0 12px; white-space: pre-wrap; word-break: break-word; }
+code { background-color: #eff6ff; color: #1d4ed8; padding: 1px 5px; border-radius: 3px; font-size: 11px; font-family: 'Consolas','Courier New',monospace; }
+pre code { background: none !important; color: #e2e8f0 !important; padding: 0; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10.5px; font-weight: 600; margin: 1px 2px; }
+.bb { background-color: #dbeafe; color: #1d4ed8; } .bg { background-color: #dcfce7; color: #166534; }
+.bp { background-color: #ede9fe; color: #6d28d9; } .ba { background-color: #fef3c7; color: #92400e; }
+.bt { background-color: #ccfbf1; color: #0f766e; } .br { background-color: #fee2e2; color: #991b1b; }
+.callout { border-radius: 6px; padding: 10px 14px; margin: 9px 0; font-size: 11.5px; }
+.ci { background-color: #eff6ff; border-left: 4px solid #2563eb; }
+.cw { background-color: #fffbeb; border-left: 4px solid #f59e0b; }
+.cd { background-color: #fef2f2; border-left: 4px solid #ef4444; }
+.cg { background-color: #f0fdf4; border-left: 4px solid #22c55e; }
+.callout strong { display: block; margin-bottom: 2px; }
+.steps { counter-reset: s; list-style: none; padding: 0; }
+.steps li { counter-increment: s; display: flex; gap: 10px; align-items: flex-start; margin-bottom: 7px; font-size: 11.5px; }
+.steps li::before { content: counter(s); min-width: 22px; height: 22px; background-color: #2563eb; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 10px; flex-shrink: 0; margin-top: 1px; }
+.ft { font-family: 'Consolas',monospace; font-size: 11px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 16px; line-height: 1.8; }
+.ft .d { color: #2563eb; font-weight: 600; } .ft .f { color: #374151; } .ft .n { color: #64748b; font-style: italic; }
+.ctbl th { background-color: #0f172a !important; color: #fff !important; }
+.o1 { color: #16a34a; font-weight: 700; } .on { color: #d97706; font-weight: 700; } .omn { color: #dc2626; font-weight: 700; }
+hr { border: none; border-top: 1px solid #e2e8f0; margin: 20px 0; }
+.footer { text-align: center; font-size: 10.5px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 14px; margin-top: 28px; }
+.sn { display: inline-block; background-color: #2563eb; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+.cant { color: #dc2626; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- COVER -->
+<div class="cover">
+  <div class="lb">&#9829; CareStream PMS</div>
+  <h1>Patient Management System — Project Documentation</h1>
+  <p class="sub">Internet Programming &amp; Algorithm Analysis</p>
+  <div class="cm">
+    <span class="lbl">Institution</span> <span class="val">Bahir Dar University</span>
+    <span class="lbl">Department</span>  <span class="val">Computer Engineering — 3rd Year</span>
+    <span class="lbl">Courses</span>     <span class="val">Internet Programming &amp; Algorithm Analysis</span>
+    <span class="lbl">Tech Stack</span>  <span class="val">PHP 8.0 · MySQL · HTML/CSS/JavaScript · XAMPP</span>
+    <span class="lbl">Currency</span>    <span class="val">Ethiopian Birr (ETB)</span>
+    <span class="lbl">Date</span>        <span class="val">May 2026</span>
+    <span class="lbl">Group Members</span> <span class="val">Yonas Dessie — 1602845</span>
+    <span class="lbl"></span>              <span class="val">Zemen Melisew — 1602910</span>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li><a href="#s1">Project Overview</a></li>
+    <li><a href="#s2">System Architecture</a></li>
+    <li><a href="#s3">Project File Structure</a></li>
+    <li><a href="#s4">Database Design</a></li>
+    <li><a href="#s5">User Roles &amp; Permissions (RBAC)</a> — Administrator · Doctor · Receptionist · Pharmacist · Lab Technician · Patient</li>
+    <li><a href="#s6">Module Descriptions</a></li>
+    <li><a href="#s7">API Endpoint Reference</a></li>
+    <li><a href="#s8">System Workflow</a></li>
+    <li><a href="#s9">Algorithm Analysis</a></li>
+    <li><a href="#s10">Security Design</a></li>
+    <li><a href="#s11">Installation &amp; Setup</a></li>
+    <li><a href="#s12">Demo Credentials &amp; Data</a></li>
+    <li><a href="#s13">Known Limitations &amp; Future Improvements</a></li>
+  </ol>
+</div>
+
+<!-- ══ 1. OVERVIEW ══ -->
+<h2 id="s1"><span class="sn">1</span> Project Overview</h2>
+<p><strong>CareStream PMS</strong> is a web-based Hospital Patient Management System that replaces paper-based workflows with a multi-role, permission-controlled application accessible from any browser on a local network.</p>
+<p><strong>Key objectives:</strong> centralise patient registration and records; enforce a <em>payment-before-service</em> rule (pharmacy and lab blocked until bill is paid); apply the principle of least privilege per role; provide a patient self-service portal; maintain a tamper-evident audit log of every action.</p>
+<table>
+  <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+  <tr><td>Frontend</td><td>HTML5, CSS3, Vanilla JavaScript</td><td>UI, AJAX calls, dynamic DOM rendering</td></tr>
+  <tr><td>Backend</td><td>PHP 8.0</td><td>Business logic, session management, REST-style API endpoints</td></tr>
+  <tr><td>Database</td><td>MySQL / MariaDB 10.4</td><td>Persistent data storage</td></tr>
+  <tr><td>Server</td><td>Apache via XAMPP</td><td>Local web server</td></tr>
+  <tr><td>DB Access</td><td>PDO + prepared statements</td><td>Parameterised queries — prevents SQL injection</td></tr>
+  <tr><td>Auth</td><td>PHP sessions + bcrypt</td><td>Secure login and hashed password storage</td></tr>
+</table>
+
+<!-- ══ 2. ARCHITECTURE ══ -->
+<h2 id="s2"><span class="sn">2</span> System Architecture</h2>
+<p>The system uses a classic <strong>3-tier architecture</strong>. HTML/PHP pages only render the page shell — all data is fetched via AJAX and returned as JSON from dedicated PHP files under <code>api/</code>.</p>
+<table>
+  <tr><th>Tier</th><th>Components</th><th>Responsibility</th></tr>
+  <tr><td><strong>Presentation</strong></td><td>HTML/PHP pages, <code>assets/css/style.css</code>, <code>assets/js/app.js</code></td><td>Renders UI, sends AJAX requests, updates DOM</td></tr>
+  <tr><td><strong>Application</strong></td><td>PHP files under <code>api/</code>, <code>config/auth.php</code>, <code>config/roles.php</code></td><td>Validates input, enforces permissions, executes business logic</td></tr>
+  <tr><td><strong>Data</strong></td><td>MySQL database <code>pms</code>, <code>config/db.php</code></td><td>Stores and retrieves all persistent data via PDO</td></tr>
+</table>
+<h3>Request Flow</h3>
+<ol class="steps">
+  <li>User interacts with a page in the browser.</li>
+  <li>JavaScript sends an <strong>AJAX POST/GET</strong> to a PHP endpoint under <code>api/</code>.</li>
+  <li>The endpoint includes <code>config/auth.php</code> — checks session, calls <code>enforcePermission()</code>.</li>
+  <li>If authorised, PHP executes business logic using <strong>PDO prepared statements</strong> against MySQL.</li>
+  <li>Returns a <strong>JSON response</strong> — JavaScript updates the DOM without a full page reload.</li>
+</ol>
+
+<!-- ══ 3. FILE STRUCTURE ══ -->
+<h2 id="s3"><span class="sn">3</span> Project File Structure</h2>
+<p>All files listed below are <strong>actually present</strong> in the submitted project folder.</p>
+<div class="ft">
+<span class="d">pms/</span><br>
+├── <span class="d">api/</span> <span class="n">← backend API endpoints (all return JSON)</span><br>
+│   ├── <span class="d">admin/</span>          <span class="f">get_activity.php</span> · <span class="f">get_overview.php</span><br>
+│   ├── <span class="d">appointments/</span>   <span class="f">add_appointment.php</span> · <span class="f">cancel_appointment.php</span> · <span class="f">confirm_appointment.php</span> · <span class="f">extend_appointment.php</span><br>
+│   │                   <span class="f">get_appointment.php</span> · <span class="f">get_patient_appointments.php</span> · <span class="f">get_pending_requests.php</span><br>
+│   │                   <span class="f">patient_book.php</span> · <span class="f">patient_cancel.php</span> · <span class="f">request_appointment.php</span> · <span class="f">update_status.php</span><br>
+│   ├── <span class="d">auth/</span>           <span class="f">login.php</span> · <span class="f">logout.php</span> · <span class="f">session.php</span> · <span class="f">forgot_password.php</span> · <span class="f">update_password.php</span><br>
+│   │                   <span class="f">patient_login.php</span> · <span class="f">patient_session.php</span> · <span class="f">patient_register.php</span> · <span class="f">patient_self_register.php</span><br>
+│   │                   <span class="f">patient_reset_by_phone.php</span> · <span class="f">update_patient_credentials.php</span><br>
+│   ├── <span class="d">billing/</span>        <span class="f">create_invoice.php</span> · <span class="f">get_billing.php</span> · <span class="f">get_pending_services.php</span> · <span class="f">mark_paid.php</span> · <span class="f">mark_paid_by_patient.php</span><br>
+│   ├── <span class="d">complaints/</span>     <span class="f">add_complaint.php</span> · <span class="f">get_complaints.php</span> · <span class="f">reply_complaint.php</span><br>
+│   ├── <span class="d">emergency/</span>      <span class="f">add_emergency.php</span> · <span class="f">discharge_emergency.php</span> · <span class="f">get_active_cases.php</span><br>
+│   ├── <span class="d">lab/</span>            <span class="f">add_result.php</span> · <span class="f">get_tests.php</span> · <span class="f">request_test.php</span> · <span class="f">update_status.php</span><br>
+│   ├── <span class="d">patients/</span>       <span class="f">add_patient.php</span> · <span class="f">add_medical_record.php</span> · <span class="f">discharge.php</span> · <span class="f">get_medical_records.php</span><br>
+│   │                   <span class="f">get_patient_billing.php</span> · <span class="f">get_patient_history.php</span> · <span class="f">get_patient_profile.php</span> · <span class="f">get_patients.php</span><br>
+│   │                   <span class="f">search.php</span> · <span class="f">update_medical_record.php</span> · <span class="f">update_patient.php</span> · <span class="f">update_patient_profile.php</span><br>
+│   ├── <span class="d">pharmacy/</span>       <span class="f">add_medicine.php</span> · <span class="f">get_medicines.php</span> · <span class="f">restock.php</span><br>
+│   ├── <span class="d">prescriptions/</span>  <span class="f">add_prescription.php</span> · <span class="f">dispense_prescription.php</span> · <span class="f">get_patient_prescriptions.php</span> · <span class="f">get_prescriptions.php</span> · <span class="f">update_status.php</span><br>
+│   ├── <span class="d">reports/</span>        <span class="f">export_patients.php</span> · <span class="f">get_stats.php</span><br>
+│   ├── <span class="d">rooms/</span>          <span class="f">add_room.php</span> · <span class="f">delete_room.php</span> · <span class="f">get_rooms.php</span> · <span class="f">update_room.php</span><br>
+│   └── <span class="d">users/</span>          <span class="f">add_user.php</span> · <span class="f">create_patient_account.php</span> · <span class="f">get_doctors.php</span> · <span class="f">get_patient_accounts.php</span><br>
+│                       <span class="f">get_users.php</span> · <span class="f">remove_user.php</span> · <span class="f">reset_password.php</span> · <span class="f">update_status.php</span><br>
+├── <span class="d">assets/</span><br>
+│   ├── <span class="d">css/</span>  <span class="f">style.css</span>  <span class="n">← global stylesheet</span><br>
+│   ├── <span class="d">img/</span>  <span class="f">logo.svg</span><br>
+│   └── <span class="d">js/</span>   <span class="f">app.js</span>     <span class="n">← all frontend JavaScript (AJAX, DOM updates)</span><br>
+├── <span class="d">backups/</span>  <span class="n">← dated .sql backups created by backup_db.bat</span><br>
+├── <span class="d">config/</span><br>
+│   ├── <span class="f">app.php</span>    <span class="n">← BASE_URL definition</span><br>
+│   ├── <span class="f">auth.php</span>   <span class="n">← session check, enforcePermission(), auditLog()</span><br>
+│   ├── <span class="f">db.php</span>     <span class="n">← PDO database connection</span><br>
+│   └── <span class="f">roles.php</span>  <span class="n">← RBAC role and permission definitions</span><br>
+├── <span class="f">index.php</span>            <span class="n">← login page (staff + patient tabs)</span><br>
+├── <span class="f">login.php</span>            <span class="n">← login redirect handler</span><br>
+├── <span class="f">dashboard.php</span>        <span class="n">← doctor and receptionist main page</span><br>
+├── <span class="f">admin.php</span>            <span class="n">← administrator panel (staff management, complaints, audit log)</span><br>
+├── <span class="f">billing.html</span>         <span class="n">← billing management (receptionist)</span><br>
+├── <span class="f">pharmacy.html</span>        <span class="n">← pharmacist portal (dispense, inventory)</span><br>
+├── <span class="f">lab_portal.php</span>       <span class="n">← lab technician portal (tests, results)</span><br>
+├── <span class="f">prescriptions.php</span>    <span class="n">← prescription management view</span><br>
+├── <span class="f">patient_portal.php</span>   <span class="n">← patient self-service portal</span><br>
+├── <span class="f">patient_details.html</span> <span class="n">← detailed patient view (staff)</span><br>
+├── <span class="f">users.html</span>           <span class="n">← staff user management (admin only)</span><br>
+├── <span class="f">reports.php</span>          <span class="n">← statistics dashboard and CSV export</span><br>
+├── <span class="f">forgot-password.php</span>  <span class="n">← password reset request page</span><br>
+├── <span class="f">reset-password.php</span>   <span class="n">← password reset confirmation page</span><br>
+├── <span class="f">help.php</span>             <span class="n">← in-app help and usage guide (all staff)</span><br>
+├── <span class="f">database.sql</span>         <span class="n">← full schema + demo data — import this to set up</span><br>
+└── <span class="f">backup_db.bat</span>        <span class="n">← double-click to create a dated .sql backup</span>
+</div>
+
+<!-- ══ 4. DATABASE ══ -->
+<h2 id="s4"><span class="sn">4</span> Database Design</h2>
+<p>Database name: <code>pms</code> · Encoding: UTF-8 · <strong>14 tables</strong></p>
+<table>
+  <tr><th>Table</th><th>Key Foreign Keys</th><th>Purpose</th></tr>
+  <tr><td><code>users</code></td><td>—</td><td>Staff accounts (admin, doctor, receptionist, pharmacist, lab_technician)</td></tr>
+  <tr><td><code>patients</code></td><td>room_id → rooms</td><td>Patient demographics, status, room assignment</td></tr>
+  <tr><td><code>patient_users</code></td><td>patient_id → patients</td><td>Patient portal login credentials — separate from staff</td></tr>
+  <tr><td><code>appointments</code></td><td>patient_id, doctor_id → users</td><td>Scheduling with full status lifecycle</td></tr>
+  <tr><td><code>rooms</code></td><td>—</td><td>Room inventory, type, capacity, occupancy</td></tr>
+  <tr><td><code>medical_records</code></td><td>patient_id, doctor_id, appointment_id</td><td>Diagnosis, treatment plan, clinical notes</td></tr>
+  <tr><td><code>prescriptions</code></td><td>patient_id, doctor_id, record_id</td><td>Prescription header — one per visit</td></tr>
+  <tr><td><code>prescription_items</code></td><td>prescription_id → prescriptions</td><td>Individual medicines per prescription (name, dosage, qty)</td></tr>
+  <tr><td><code>medicines</code></td><td>—</td><td>Pharmacy inventory: name, category, quantity, price (ETB)</td></tr>
+  <tr><td><code>billing</code></td><td>patient_id → patients</td><td>Invoices for all service types with ETB amounts</td></tr>
+  <tr><td><code>emergency_cases</code></td><td>patient_id → patients</td><td>Emergency admissions with triage level and discharge tracking</td></tr>
+  <tr><td><code>lab_tests</code></td><td>patient_id, doctor_id → users</td><td>Lab test requests, status, and result text</td></tr>
+  <tr><td><code>complaints</code></td><td>patient_id → patients</td><td>Patient complaints and admin replies</td></tr>
+  <tr><td><code>audit_log</code></td><td>user_id → users</td><td>Append-only action history: who, what, when, IP address</td></tr>
+</table>
+<table>
+  <tr><th>Column</th><th>ENUM Values</th></tr>
+  <tr><td><code>appointments.status</code></td><td>pending · scheduled · confirmed · completed · cancelled</td></tr>
+  <tr><td><code>billing.status</code></td><td>pending · paid · cancelled</td></tr>
+  <tr><td><code>billing.billing_type</code></td><td>consultation · prescription · lab_test · room · emergency · other</td></tr>
+  <tr><td><code>emergency_cases.triage_level</code></td><td>Red (Immediate) · Yellow (Urgent) · Green (Minor)</td></tr>
+  <tr><td><code>lab_tests.status</code></td><td>requested · in_progress · completed · cancelled</td></tr>
+  <tr><td><code>prescriptions.status</code></td><td>pending · dispensed · cancelled</td></tr>
+  <tr><td><code>patients.status</code></td><td>active · admitted · discharged</td></tr>
+  <tr><td><code>rooms.room_type</code></td><td>General Ward · ICU · Maternity · Surgery · Private · Emergency</td></tr>
+</table>
+<p style="font-size:11px;color:#475569;">Indexes: composite <code>(patient_id, status)</code> on billing, prescriptions, lab_tests, appointments, emergency_cases. Index on <code>patients.phone</code>, <code>patients.status</code>, <code>audit_log.created_at</code>.</p>
+
+<!-- ══ 5. RBAC ══ -->
+<h2 id="s5"><span class="sn">5</span> User Roles &amp; Permissions (RBAC)</h2>
+<p>All roles and their permission strings are defined in <code>config/roles.php</code>. Every API endpoint calls <code>enforcePermission('module.action')</code> at the top — unauthorised calls return HTTP 403 JSON immediately, before any data is touched.</p>
+<div class="callout cw"><strong>Payment Gate — enforced server-side</strong>Pharmacy dispensing and lab test processing are blocked until the receptionist creates an invoice and marks it as paid. The API queries the <code>billing</code> table directly — bypassing the frontend does not help.</div>
+
+<h3>5.1 <span class="badge bp">Administrator</span> — Redirected to: <code>admin.php</code></h3>
+<p>The administrator manages the <em>system</em>, not clinical operations. They have a read-only monitoring view of all modules but cannot perform any front-desk or clinical work.</p>
+<table>
+  <tr><th>Permission</th><th>What it allows</th></tr>
+  <tr><td><code>staff.view · staff.manage · staff.remove</code></td><td>Create new staff accounts, deactivate accounts, permanently remove staff</td></tr>
+  <tr><td><code>complaints.view · complaints.reply</code></td><td>Read all patient complaints and send admin replies</td></tr>
+  <tr><td><code>patients.view · appointments.view · billing.view · pharmacy.view · lab.view · emergency.view · rooms.view · records.view · prescriptions.view</code></td><td>Read-only overview of every module — for monitoring and auditing only</td></tr>
+  <tr><td><code>reports.export</code></td><td>Export full patient list as CSV; view statistics dashboard</td></tr>
+  <tr><td colspan="2" class="cant"><strong>Cannot:</strong> add patients, write medical records, create bills, dispense medicines, register emergencies, book appointments</td></tr>
+</table>
+
+<h3>5.2 <span class="badge bb">Doctor</span> — Redirected to: <code>dashboard.php</code></h3>
+<p>The doctor is the clinical authority. They view patients (cannot register them), manage their own appointments, write all clinical data, and request lab tests.</p>
+<table>
+  <tr><th>Permission</th><th>What it allows</th></tr>
+  <tr><td><code>patients.view</code></td><td>View all patient records and full history — read-only (receptionist registers patients)</td></tr>
+  <tr><td><code>appointments.view · appointments.add · appointments.cancel · appointments.extend</code></td><td>Book follow-up appointments; cancel or reschedule only appointments assigned to them; 6-hour lock applies</td></tr>
+  <tr><td><code>emergency.view</code></td><td>View live emergency feed — read-only (receptionist registers emergencies)</td></tr>
+  <tr><td><code>records.view · records.add · records.update</code></td><td>Write and update medical records: diagnosis, treatment plan, clinical notes</td></tr>
+  <tr><td><code>prescriptions.view · prescriptions.add · prescriptions.update</code></td><td>Write prescriptions with multiple medicines, dosage, frequency, duration, quantity per item</td></tr>
+  <tr><td><code>lab.view · lab.request</code></td><td>Request lab tests for patients; view results uploaded by the lab technician</td></tr>
+  <tr><td><code>rooms.view</code></td><td>View room occupancy — read-only</td></tr>
+  <tr><td colspan="2" class="cant"><strong>Cannot:</strong> register patients, create bills, dispense medicines, register emergencies, manage staff</td></tr>
+</table>
+
+<h3>5.3 <span class="badge bg">Receptionist</span> — Redirected to: <code>dashboard.php</code></h3>
+<p>The receptionist is the front-desk operator. They handle patient registration, appointment scheduling, billing, emergency intake, and room management.</p>
+<table>
+  <tr><th>Permission</th><th>What it allows</th></tr>
+  <tr><td><code>patients.view · patients.add</code></td><td>Register new patients (system generates a portal login slip token); edit patient details</td></tr>
+  <tr><td><code>appointments.view · appointments.add · appointments.confirm · appointments.cancel · appointments.extend</code></td><td>Book appointments directly; confirm patient-requested appointments (assign doctor, adjust time); cancel or reschedule only appointments they booked</td></tr>
+  <tr><td><code>emergency.view · emergency.add · emergency.discharge</code></td><td>Register emergency cases (existing patient or walk-in — auto-creates record); set triage level (Red/Yellow/Green); assign to emergency room; discharge patient after bill is paid</td></tr>
+  <tr><td><code>billing.view · billing.create · billing.mark_paid</code></td><td>Create invoices for all service types (ETB); mark invoices as paid — this unlocks pharmacy dispensing and lab test processing</td></tr>
+  <tr><td><code>rooms.view · rooms.assign</code></td><td>View all rooms; assign patients to rooms; update occupancy status</td></tr>
+  <tr><td><code>reports.export</code></td><td>Export patient list as CSV; view statistics dashboard</td></tr>
+  <tr><td colspan="2" class="cant"><strong>Cannot:</strong> write medical records, write prescriptions, dispense medicines, manage staff accounts</td></tr>
+</table>
+
+<h3>5.4 <span class="badge ba">Pharmacist</span> — Redirected to: <code>pharmacy.html</code></h3>
+<p>The pharmacist manages the medicine inventory and dispenses prescriptions. Dispensing is blocked server-side until the bill is paid — the API checks the billing table before allowing any dispense action.</p>
+<table>
+  <tr><th>Permission</th><th>What it allows</th></tr>
+  <tr><td><code>prescriptions.view · prescriptions.dispense</code></td><td>View all pending prescriptions with payment status indicator; dispense only after bill is marked paid — stock auto-deducted, dispensed timestamp recorded</td></tr>
+  <tr><td><code>pharmacy.view · pharmacy.add · pharmacy.update_stock</code></td><td>View full inventory; add new medicines (name, category, quantity, price); restock existing medicines (add qty or set exact qty); see low-stock warnings when quantity &lt; 10 units</td></tr>
+  <tr><td><code>billing.view</code></td><td>Read-only billing access — to verify payment status before dispensing</td></tr>
+  <tr><td><code>lab.view</code></td><td>View lab results — to understand what medicines relate to test outcomes</td></tr>
+  <tr><td colspan="2" class="cant"><strong>Cannot:</strong> dispense before bill is paid, create bills, write medical records or prescriptions, manage staff</td></tr>
+</table>
+
+<h3>5.5 <span class="badge bt">Lab Technician</span> — Redirected to: <code>lab_portal.php</code></h3>
+<p>The lab technician processes doctor-requested tests. Starting a test is blocked server-side until the bill is paid.</p>
+<table>
+  <tr><th>Permission</th><th>What it allows</th></tr>
+  <tr><td><code>patients.view</code></td><td>View basic patient information to identify the test subject</td></tr>
+  <tr><td><code>lab.view · lab.upload · lab.update_status</code></td><td>View all doctor-requested tests; start a test (status → In Progress, bill must be paid first); write result text and submit (status → Completed); filter by Requested / In Progress / Completed</td></tr>
+  <tr><td><code>billing.view</code></td><td>Read-only billing access — to verify payment before starting a test</td></tr>
+  <tr><td colspan="2" class="cant"><strong>Cannot:</strong> start test before bill is paid, request tests, write prescriptions or medical records, manage staff</td></tr>
+</table>
+
+<h3>5.6 <span class="badge bb" style="background:#e0f2fe;color:#0369a1;">Patient</span> — Redirected to: <code>patient_portal.php</code></h3>
+<p>Patients access only their own data through a dedicated self-service portal. They cannot see any other patient's information or access any staff function.</p>
+<table>
+  <tr><th>Permission</th><th>What it allows</th></tr>
+  <tr><td><code>patient.view_profile · patient.update_profile</code></td><td>View patient ID card and personal details; update own phone number and address only</td></tr>
+  <tr><td><code>patient.view_own_appointments · patient.request_appointment · patient.cancel_appointment · patient.extend_appointment</code></td><td>Request appointments (status = pending until receptionist confirms); view, cancel, or reschedule own appointments (6-hour lock applies)</td></tr>
+  <tr><td><code>patient.view_own_billing</code></td><td>View own invoices with ETB amounts and payment status — cannot pay online</td></tr>
+  <tr><td><code>patient.submit_complaint · patient.view_own_complaints</code></td><td>Submit complaints to admin; track replies and status updates (open → in_review → resolved → closed)</td></tr>
+  <tr><td colspan="2" class="cant"><strong>Cannot:</strong> view other patients' data, pay online, access any staff module, view staff accounts or audit log</td></tr>
+</table>
+
+<!-- ══ 6. MODULES ══ -->
+<h2 id="s6"><span class="sn">6</span> Module Descriptions</h2>
+<h3>6.1 Authentication</h3>
+<p>Staff and patients share <code>index.php</code> with two tabs. Passwords stored as bcrypt hashes. <code>session_regenerate_id(true)</code> called on login. Password reset token shown in browser (no SMTP needed). Patients without email reset via Patient ID + phone (<code>patient_reset_by_phone.php</code>).</p>
+<h3>6.2 Patient Management</h3>
+<p>Receptionist registers patients — system generates a portal login slip token. Records: name, DOB, gender, phone, address, blood group, allergies, emergency contact. Status: <code>active → admitted → discharged</code>. Search by name, phone, or ID simultaneously (max 20 results).</p>
+<h3>6.3 Appointments</h3>
+<p>Three booking paths: receptionist books directly, doctor books follow-up, patient requests (pending until receptionist confirms and assigns doctor). <strong>6-hour lock:</strong> cannot cancel or extend within 6 hours of appointment time. Each actor can only modify appointments they own or are assigned to. Date range: today to +1 year.</p>
+<h3>6.4 Medical Records &amp; Prescriptions</h3>
+<p>Only doctors write records (diagnosis, treatment plan, notes). Prescriptions have a header + line items — multiple medicines per prescription, each with name, dosage, frequency, duration, quantity. Status: <code>pending → dispensed</code> (only after bill paid).</p>
+<h3>6.5 Pharmacy &amp; Inventory</h3>
+<p>Pharmacist views pending prescriptions with payment status. Dispensing blocked server-side until bill paid. Stock deducted using <code>GREATEST(qty - n, 0)</code> — never goes negative. Low-stock warning at &lt;10 units. Restock by adding or setting exact quantity.</p>
+<h3>6.6 Laboratory</h3>
+<p>Doctors request tests; lab technicians process them. Status: <code>requested → in_progress</code> (bill must be paid) <code>→ completed</code>. Lab tech writes result text; doctor views it and can write a follow-up prescription directly from the result.</p>
+<h3>6.7 Billing</h3>
+<p>Receptionist creates invoices (ETB) for: consultation, prescription, lab test, room, emergency, or other. Status: <code>pending → paid</code>. Marking paid unlocks pharmacy and lab. Patients view own invoices in the portal.</p>
+<h3>6.8 Emergency Management</h3>
+<p>Register existing patient or walk-in (auto-creates patient record). Triage: <span class="badge br">Red — Immediate</span> <span class="badge ba">Yellow — Urgent</span> <span class="badge bg">Green — Minor</span>. Discharge blocked until a bill dated <em>after arrival time</em> is paid. On discharge: room occupancy decremented, patient status set to <code>discharged</code>.</p>
+<h3>6.9 Complaints &amp; Audit Log</h3>
+<p>Patients submit complaints (subject + message); admin replies. Status: <code>open → in_review → resolved → closed</code>. Every significant action writes to <code>audit_log</code> (user ID, username, role, action, target, IP, timestamp) — append-only, never deleted.</p>
+<h3>6.10 Reports</h3>
+<p>Available to Administrator and Receptionist via <code>reports.php</code>. Shows: patient counts by status, appointment/billing/prescription/lab statistics, appointments by month (last 6 months), top 5 diagnoses. Exports full patient list as CSV.</p>
+<h3>6.11 Patient Portal</h3>
+<p>Patients log in at <code>index.php</code> (Patient tab) → redirected to <code>patient_portal.php</code>. View ID card, update phone/address, request/cancel appointments, view invoices/prescriptions/lab results, submit complaints, change own credentials.</p>
+<h3>6.12 Help &amp; Password Reset</h3>
+<p><code>help.php</code> — in-app help page for all logged-in staff. <code>forgot-password.php</code> and <code>reset-password.php</code> — password reset flow; token displayed in browser (no SMTP). Patients reset via Patient ID + phone.</p>
+
+<!-- ══ 7. API REFERENCE ══ -->
+<h2 id="s7"><span class="sn">7</span> API Endpoint Reference</h2>
+<table>
+  <tr><th>Endpoint</th><th>Method</th><th>Permission</th><th>Description</th></tr>
+  <tr><td colspan="4" style="background:#1e3a8a;color:#fff;font-weight:600;padding:5px 10px;">Authentication</td></tr>
+  <tr><td><code>api/auth/login.php</code></td><td>POST</td><td>—</td><td>Staff login; creates session</td></tr>
+  <tr><td><code>api/auth/patient_login.php</code></td><td>POST</td><td>—</td><td>Patient login; creates patient session</td></tr>
+  <tr><td><code>api/auth/logout.php</code></td><td>POST</td><td>—</td><td>Destroys session</td></tr>
+  <tr><td><code>api/auth/forgot_password.php</code></td><td>POST</td><td>—</td><td>Generates and stores reset token</td></tr>
+  <tr><td><code>api/auth/update_password.php</code></td><td>POST</td><td>—</td><td>Resets password via token</td></tr>
+  <tr><td><code>api/auth/patient_reset_by_phone.php</code></td><td>POST</td><td>—</td><td>Patient resets password using Patient ID + phone</td></tr>
+  <tr><td><code>api/auth/update_patient_credentials.php</code></td><td>POST</td><td>patient session</td><td>Patient changes own username, email, or password</td></tr>
+  <tr><td colspan="4" style="background:#1e3a8a;color:#fff;font-weight:600;padding:5px 10px;">Patients</td></tr>
+  <tr><td><code>api/patients/add_patient.php</code></td><td>POST</td><td>patients.add</td><td>Register new patient</td></tr>
+  <tr><td><code>api/patients/get_patients.php</code></td><td>GET</td><td>patients.view</td><td>List all patients</td></tr>
+  <tr><td><code>api/patients/search.php</code></td><td>GET</td><td>—</td><td>Search by name / phone / ID (max 20)</td></tr>
+  <tr><td><code>api/patients/update_patient.php</code></td><td>POST</td><td>patients.add</td><td>Edit patient details (staff)</td></tr>
+  <tr><td><code>api/patients/update_patient_profile.php</code></td><td>POST</td><td>patient session</td><td>Patient updates own phone/address</td></tr>
+  <tr><td><code>api/patients/get_patient_profile.php</code></td><td>GET</td><td>patients.view</td><td>Full patient profile</td></tr>
+  <tr><td><code>api/patients/get_patient_history.php</code></td><td>GET</td><td>patients.view</td><td>All records, prescriptions, labs, billing</td></tr>
+  <tr><td><code>api/patients/get_patient_billing.php</code></td><td>GET</td><td>patient session</td><td>Patient's own invoices</td></tr>
+  <tr><td><code>api/patients/add_medical_record.php</code></td><td>POST</td><td>records.add</td><td>Write diagnosis &amp; treatment plan</td></tr>
+  <tr><td><code>api/patients/update_medical_record.php</code></td><td>POST</td><td>records.update</td><td>Update existing medical record</td></tr>
+  <tr><td><code>api/patients/get_medical_records.php</code></td><td>GET</td><td>records.view</td><td>List medical records for patient</td></tr>
+  <tr><td><code>api/patients/discharge.php</code></td><td>POST</td><td>patients.add</td><td>Discharge patient (non-emergency)</td></tr>
+  <tr><td colspan="4" style="background:#1e3a8a;color:#fff;font-weight:600;padding:5px 10px;">Appointments</td></tr>
+  <tr><td><code>api/appointments/add_appointment.php</code></td><td>POST</td><td>appointments.add</td><td>Book appointment (staff)</td></tr>
+  <tr><td><code>api/appointments/patient_book.php</code></td><td>POST</td><td>patient session</td><td>Patient requests appointment (status = pending)</td></tr>
+  <tr><td><code>api/appointments/request_appointment.php</code></td><td>POST</td><td>patient session</td><td>Alternative patient appointment request</td></tr>
+  <tr><td><code>api/appointments/confirm_appointment.php</code></td><td>POST</td><td>appointments.confirm</td><td>Receptionist confirms pending request, assigns doctor</td></tr>
+  <tr><td><code>api/appointments/cancel_appointment.php</code></td><td>POST</td><td>role-based</td><td>Cancel with ownership &amp; 6-hour lock check</td></tr>
+  <tr><td><code>api/appointments/patient_cancel.php</code></td><td>POST</td><td>patient session</td><td>Patient cancels own appointment</td></tr>
+  <tr><td><code>api/appointments/extend_appointment.php</code></td><td>POST</td><td>role-based</td><td>Reschedule appointment</td></tr>
+  <tr><td><code>api/appointments/update_status.php</code></td><td>POST</td><td>appointments.view</td><td>Mark appointment as completed</td></tr>
+  <tr><td><code>api/appointments/get_appointment.php</code></td><td>GET</td><td>appointments.view</td><td>Single appointment detail</td></tr>
+  <tr><td><code>api/appointments/get_patient_appointments.php</code></td><td>GET</td><td>patient session</td><td>Patient's own appointments</td></tr>
+  <tr><td><code>api/appointments/get_pending_requests.php</code></td><td>GET</td><td>appointments.confirm</td><td>List all pending patient requests</td></tr>
+  <tr><td colspan="4" style="background:#1e3a8a;color:#fff;font-weight:600;padding:5px 10px;">Billing</td></tr>
+  <tr><td><code>api/billing/create_invoice.php</code></td><td>POST</td><td>billing.create</td><td>Create invoice (ETB)</td></tr>
+  <tr><td><code>api/billing/mark_paid.php</code></td><td>POST</td><td>billing.mark_paid</td><td>Mark paid → unlocks pharmacy &amp; lab</td></tr>
+  <tr><td><code>api/billing/mark_paid_by_patient.php</code></td><td>POST</td><td>patient session</td><td>Patient-side payment acknowledgement</td></tr>
+  <tr><td><code>api/billing/get_billing.php</code></td><td>GET</td><td>billing.view</td><td>List invoices (filterable)</td></tr>
+  <tr><td><code>api/billing/get_pending_services.php</code></td><td>GET</td><td>billing.view</td><td>List unbilled services for a patient</td></tr>
+  <tr><td colspan="4" style="background:#1e3a8a;color:#fff;font-weight:600;padding:5px 10px;">Prescriptions · Pharmacy · Lab · Emergency · Complaints · Reports · Rooms · Users</td></tr>
+  <tr><td><code>api/prescriptions/add_prescription.php</code></td><td>POST</td><td>prescriptions.add</td><td>Write prescription with line items</td></tr>
+  <tr><td><code>api/prescriptions/dispense_prescription.php</code></td><td>POST</td><td>prescriptions.dispense</td><td>Dispense + deduct stock (payment gate)</td></tr>
+  <tr><td><code>api/prescriptions/get_prescriptions.php</code></td><td>GET</td><td>prescriptions.view</td><td>List all prescriptions</td></tr>
+  <tr><td><code>api/prescriptions/get_patient_prescriptions.php</code></td><td>GET</td><td>patient session</td><td>Patient's own prescriptions</td></tr>
+  <tr><td><code>api/pharmacy/add_medicine.php</code></td><td>POST</td><td>pharmacy.add</td><td>Add medicine to inventory</td></tr>
+  <tr><td><code>api/pharmacy/get_medicines.php</code></td><td>GET</td><td>pharmacy.view</td><td>List inventory with stock levels</td></tr>
+  <tr><td><code>api/pharmacy/restock.php</code></td><td>POST</td><td>pharmacy.update_stock</td><td>Restock medicine quantity</td></tr>
+  <tr><td><code>api/lab/request_test.php</code></td><td>POST</td><td>lab.request</td><td>Doctor requests lab test</td></tr>
+  <tr><td><code>api/lab/add_result.php</code></td><td>POST</td><td>lab.upload</td><td>Lab tech writes and submits result</td></tr>
+  <tr><td><code>api/lab/get_tests.php</code></td><td>GET</td><td>lab.view</td><td>List lab tests (filterable by status)</td></tr>
+  <tr><td><code>api/lab/update_status.php</code></td><td>POST</td><td>lab.update_status</td><td>Update test status (payment gate on start)</td></tr>
+  <tr><td><code>api/emergency/add_emergency.php</code></td><td>POST</td><td>emergency.add</td><td>Register emergency case</td></tr>
+  <tr><td><code>api/emergency/discharge_emergency.php</code></td><td>POST</td><td>emergency.discharge</td><td>Discharge (temporal payment gate)</td></tr>
+  <tr><td><code>api/emergency/get_active_cases.php</code></td><td>GET</td><td>emergency.view</td><td>List active emergency cases</td></tr>
+  <tr><td><code>api/complaints/add_complaint.php</code></td><td>POST</td><td>patient session</td><td>Patient submits complaint</td></tr>
+  <tr><td><code>api/complaints/get_complaints.php</code></td><td>GET</td><td>complaints.view</td><td>List complaints (admin)</td></tr>
+  <tr><td><code>api/complaints/reply_complaint.php</code></td><td>POST</td><td>complaints.reply</td><td>Admin replies to complaint</td></tr>
+  <tr><td><code>api/reports/get_stats.php</code></td><td>GET</td><td>reports.export</td><td>Full statistics JSON</td></tr>
+  <tr><td><code>api/reports/export_patients.php</code></td><td>GET</td><td>reports.export</td><td>Download patient list as CSV</td></tr>
+  <tr><td><code>api/rooms/add_room.php · update_room.php · delete_room.php</code></td><td>POST</td><td>rooms.assign</td><td>Manage room records</td></tr>
+  <tr><td><code>api/users/add_user.php · remove_user.php · update_status.php</code></td><td>POST</td><td>staff.manage</td><td>Create, remove, activate/deactivate staff</td></tr>
+  <tr><td><code>api/users/reset_password.php</code></td><td>POST</td><td>staff.manage</td><td>Admin resets a staff member's password</td></tr>
+  <tr><td><code>api/admin/get_activity.php · get_overview.php</code></td><td>GET</td><td>staff.view</td><td>Audit log feed and hospital overview stats</td></tr>
+</table>
+
+<!-- ══ 8. WORKFLOW ══ -->
+<h2 id="s8"><span class="sn">8</span> System Workflow</h2>
+<div class="callout cd"><strong>Golden Rule</strong>Pharmacy and Lab are server-side BLOCKED until the receptionist marks an invoice as PAID.</div>
+<h3>Standard Patient Visit</h3>
+<ol class="steps">
+  <li><strong>Receptionist</strong> — Registers patient, books appointment, selects doctor and date/time.</li>
+  <li><strong>Doctor</strong> — Completes appointment, writes medical record (diagnosis + treatment), writes prescription, requests lab test.</li>
+  <li><strong>Receptionist</strong> — Creates invoice (ETB), marks as <strong>Paid</strong> — unlocks pharmacy and lab.</li>
+  <li><strong>Pharmacist</strong> — Dispenses prescription; stock auto-deducted from inventory.</li>
+  <li><strong>Lab Technician</strong> — Starts test, writes result text, submits (status → Completed).</li>
+  <li><strong>Doctor</strong> — Views lab result; writes follow-up prescription if needed.</li>
+  <li><strong>Patient</strong> — Views portal: appointments, invoices, prescriptions, lab results; submits complaint.</li>
+  <li><strong>Admin</strong> — Replies to complaint; reviews audit log.</li>
+</ol>
+<h3>Emergency Workflow</h3>
+<ol class="steps">
+  <li><strong>Receptionist</strong> — Registers emergency: existing patient or walk-in (auto-creates record). Sets triage (Red/Yellow/Green). Assigns to emergency room.</li>
+  <li><strong>Doctor</strong> — Views live emergency feed, writes medical record and prescription.</li>
+  <li><strong>Receptionist</strong> — Creates emergency bill, marks as Paid.</li>
+  <li><strong>Pharmacist</strong> — Dispenses prescription.</li>
+  <li><strong>Receptionist</strong> — Discharges patient (blocked until a paid bill dated after arrival exists). Room occupancy decremented automatically.</li>
+</ol>
+
+<!-- ══ 9. ALGORITHMS ══ -->
+<h2 id="s9"><span class="sn">9</span> Algorithm Analysis</h2>
+<p>Six core algorithms extracted from the actual source code, each with pseudocode and Big-O complexity analysis.</p>
+
+<h3>9.1 Secure Authentication — <code>api/auth/patient_login.php</code></h3>
+<p>Verifies identity using bcrypt (<code>password_verify()</code>). Regenerates session ID on success to prevent session fixation.</p>
+<pre><code>Algorithm: PatientLogin(identifier, password)
+1. IF identifier or password empty → RETURN error
+2. row ← QueryDB("SELECT * FROM patient_users WHERE username=? OR email=?")
+3. IF row is NULL → RETURN error "Invalid credentials"
+4. IF bcrypt_verify(password, row.hashed_password) THEN
+5.     RegenerateSessionID()
+6.     SET session[patient_id, patient_name]
+7.     RETURN success
+8. ELSE → RETURN error "Invalid credentials"</code></pre>
+<table class="ctbl">
+  <tr><th>Step</th><th>Complexity</th><th>Reason</th></tr>
+  <tr><td>DB lookup</td><td class="o1">O(1)</td><td>Index on username/email column</td></tr>
+  <tr><td>bcrypt_verify</td><td class="o1">O(1)</td><td>Fixed-cost computation (cost factor = 10)</td></tr>
+  <tr><td><strong>Overall / Space</strong></td><td class="o1"><strong>O(1) / O(1)</strong></td><td>All steps constant; one row in memory</td></tr>
+</table>
+
+<hr>
+<h3>9.2 RBAC Permission Check — <code>config/auth.php → enforcePermission()</code></h3>
+<p>Called at the top of every API endpoint. Looks up the role's permission array and performs a linear search.</p>
+<pre><code>Algorithm: EnforcePermission(required_permission)
+1. role ← session["role"]
+2. IF role is NULL → RETURN HTTP 403
+3. permissions ← ROLES[role]["permissions"]   // O(1) hash map lookup
+4. FOR EACH p IN permissions DO               // O(p) linear search
+5.     IF p == required_permission → RETURN allow
+6. RETURN HTTP 403 "Missing permission"</code></pre>
+<table class="ctbl">
+  <tr><th>Step</th><th>Complexity</th><th>Reason</th></tr>
+  <tr><td>Role lookup (hash map)</td><td class="o1">O(1)</td><td>PHP associative array</td></tr>
+  <tr><td>Permission search</td><td class="on">O(p)</td><td>Linear scan; p ≤ 14 in practice</td></tr>
+  <tr><td><strong>Overall / Space</strong></td><td class="on"><strong>O(p) / O(p)</strong></td><td>Dominated by search; permission array in memory</td></tr>
+</table>
+
+<hr>
+<h3>9.3 Multi-Field Patient Search — <code>api/patients/search.php</code></h3>
+<p>Searches by name, phone, or ID simultaneously. Results sorted alphabetically, capped at 20.</p>
+<pre><code>Algorithm: PatientSearch(q)
+1. IF length(q) &lt; 1 → RETURN empty list
+2. pattern ← "%" + q + "%"
+3. results ← QueryDB(
+     "SELECT ... FROM patients
+      WHERE name LIKE pattern OR phone LIKE pattern OR id = q
+      ORDER BY name ASC LIMIT 20")
+4. RETURN results</code></pre>
+<table class="ctbl">
+  <tr><th>Step</th><th>Complexity</th><th>Reason</th></tr>
+  <tr><td>LIKE scan</td><td class="on">O(n)</td><td>Full table scan for substring match</td></tr>
+  <tr><td>ID match (indexed)</td><td class="o1">O(log n)</td><td>B-tree primary key index</td></tr>
+  <tr><td>ORDER BY (k ≤ 20)</td><td class="on">O(k log k)</td><td>Sort on matched rows only</td></tr>
+  <tr><td><strong>Overall / Space</strong></td><td class="on"><strong>O(n) / O(k)</strong></td><td>LIKE dominates; k ≤ 20 result rows</td></tr>
+</table>
+
+<hr>
+<h3>9.4 Appointment Cancellation Authorization — <code>api/appointments/cancel_appointment.php</code></h3>
+<p>Enforces ownership, status constraints, and a 6-hour time lock for three actor types.</p>
+<pre><code>Algorithm: CancelAppointment(id, reason, actor)
+1. IF reason empty → RETURN error
+2. appt ← QueryDB("SELECT * FROM appointments WHERE id=?")
+3. IF appt.status = completed/cancelled → RETURN error
+4. tooClose ← (NOW() >= appt.appointment_date - 6 hours)
+5. IF actor = PATIENT:
+     check ownership, requested_by="patient", NOT tooClose
+6. IF actor = DOCTOR:
+     check assigned doctor_id, status≠pending, NOT tooClose
+7. IF actor = RECEPTIONIST:
+     check requested_by="receptionist"
+8. UPDATE appointments SET status="cancelled", cancel_reason=reason</code></pre>
+<table class="ctbl">
+  <tr><th>Step</th><th>Complexity</th><th>Reason</th></tr>
+  <tr><td>DB fetch + update (PK)</td><td class="o1">O(1)</td><td>Primary key indexed operations</td></tr>
+  <tr><td>All checks &amp; branches</td><td class="o1">O(1)</td><td>Fixed comparisons, ≤ 3 branches</td></tr>
+  <tr><td><strong>Overall / Space</strong></td><td class="o1"><strong>O(1) / O(1)</strong></td><td>One row in memory</td></tr>
+</table>
+
+<hr>
+<h3>9.5 Prescription Dispensing + Inventory — <code>api/prescriptions/dispense_prescription.php</code></h3>
+<p>Verifies payment, checks and deducts stock per medicine, marks dispensed — all inside a database transaction for atomicity.</p>
+<pre><code>Algorithm: DispensePrescription(prescription_id, pharmacist_id)
+1. rx ← QueryDB prescriptions WHERE id=?
+2. IF rx.status ≠ "pending" → RETURN error
+3. paidCount ← COUNT billing WHERE patient paid after rx.created_at
+4. IF paidCount = 0 → RETURN error "Bill not paid"
+5. BEGIN TRANSACTION
+6. items ← QueryDB prescription_items WHERE prescription_id=?
+7. FOR EACH item IN items:                        // O(m)
+8.     stock ← QueryDB medicines WHERE name LIKE item.name  // O(n)
+9.     IF stock.quantity &lt; item.quantity → add warning, CONTINUE
+10.    UPDATE medicines SET quantity = GREATEST(qty - item.qty, 0)
+11. UPDATE prescriptions SET status="dispensed"
+12. COMMIT; auditLog(); RETURN success</code></pre>
+<table class="ctbl">
+  <tr><th>Step</th><th>Complexity</th><th>Reason</th></tr>
+  <tr><td>Payment gate COUNT</td><td class="on">O(b)</td><td>b = billing records for patient</td></tr>
+  <tr><td>Per-item stock lookup (LIKE)</td><td class="on">O(n) each</td><td>Full scan per medicine</td></tr>
+  <tr><td><strong>Overall / Space</strong></td><td class="omn"><strong>O(m×n) / O(m)</strong></td><td>m items × n inventory; m items in memory</td></tr>
+</table>
+<p style="font-size:11px;color:#475569;">Optimization: exact-match index on <code>medicines.name</code> → O(m log n). Transaction ensures all-or-nothing atomicity.</p>
+
+<hr>
+<h3>9.6 Emergency Discharge Payment Gate — <code>api/emergency/discharge_emergency.php</code></h3>
+<p>Blocks discharge unless a bill created <em>after the patient's arrival time</em> is paid — prevents old bills from unlocking discharge.</p>
+<pre><code>Algorithm: DischargeEmergency(case_id, patient_id)
+1. arrivalTime ← QueryDB emergency_cases WHERE id=case_id
+2. paidCount ← COUNT billing WHERE patient_id=?
+                AND status="paid" AND created_at >= arrivalTime
+3. IF paidCount = 0 → RETURN error "No paid bill for this visit"
+4. BEGIN TRANSACTION
+5.   UPDATE emergency_cases SET status="discharged"
+6.   room ← SELECT room_id FROM patients WHERE id=patient_id
+7.   IF room exists: UPDATE rooms SET occupied = GREATEST(occupied-1, 0)
+8.   UPDATE patients SET status="discharged", room_id=NULL
+9. COMMIT; auditLog(); RETURN success</code></pre>
+<table class="ctbl">
+  <tr><th>Step</th><th>Complexity</th><th>Reason</th></tr>
+  <tr><td>Payment COUNT query</td><td class="on">O(b)</td><td>b = billing records for patient</td></tr>
+  <tr><td>All updates (PK)</td><td class="o1">O(1) each</td><td>Primary key operations</td></tr>
+  <tr><td><strong>Overall / Space</strong></td><td class="on"><strong>O(b) / O(1)</strong></td><td>Billing scan dominates; only scalars in memory</td></tr>
+</table>
+
+<hr>
+<h3>9.7 Summary</h3>
+<table class="ctbl">
+  <tr><th>#</th><th>Algorithm</th><th>Source File</th><th>Time</th><th>Space</th></tr>
+  <tr><td>1</td><td>Secure Authentication (bcrypt)</td><td><code>api/auth/patient_login.php</code></td><td class="o1">O(1)</td><td class="o1">O(1)</td></tr>
+  <tr><td>2</td><td>RBAC Permission Check</td><td><code>config/auth.php</code></td><td class="on">O(p)</td><td class="on">O(p)</td></tr>
+  <tr><td>3</td><td>Multi-Field Patient Search</td><td><code>api/patients/search.php</code></td><td class="on">O(n)</td><td class="on">O(k)</td></tr>
+  <tr><td>4</td><td>Appointment Cancellation Auth</td><td><code>api/appointments/cancel_appointment.php</code></td><td class="o1">O(1)</td><td class="o1">O(1)</td></tr>
+  <tr><td>5</td><td>Prescription Dispensing + Inventory</td><td><code>api/prescriptions/dispense_prescription.php</code></td><td class="omn">O(m×n)</td><td class="on">O(m)</td></tr>
+  <tr><td>6</td><td>Emergency Discharge Payment Gate</td><td><code>api/emergency/discharge_emergency.php</code></td><td class="on">O(b)</td><td class="o1">O(1)</td></tr>
+</table>
+<p style="font-size:11px;color:#475569;margin-top:5px;">n = patient/medicine records · p = permissions per role (max 14) · k = search results (max 20) · m = medicines in prescription · b = billing records per patient</p>
+<table>
+  <tr><th>Concept</th><th>Used In</th><th>Effect</th></tr>
+  <tr><td>DB Transactions (Atomicity)</td><td>Alg. 5 &amp; 6</td><td>ROLLBACK on any failure — all-or-nothing execution</td></tr>
+  <tr><td>Guard Clauses (Fail-Fast)</td><td>All algorithms</td><td>Preconditions checked first; early return reduces nesting</td></tr>
+  <tr><td>Bounded Decrement <code>GREATEST(x-n,0)</code></td><td>Alg. 5 &amp; 6</td><td>Prevents stock or room occupancy going negative</td></tr>
+  <tr><td>Temporal Constraint</td><td>Alg. 6</td><td><code>created_at ≥ arrivalTime</code> prevents old bills unlocking discharge</td></tr>
+  <tr><td>Append-Only Audit Log</td><td>All writes</td><td>O(1) insert; tamper-evident history</td></tr>
+</table>
+
+<!-- ══ 10. SECURITY ══ -->
+<h2 id="s10"><span class="sn">10</span> Security Design</h2>
+<table>
+  <tr><th>Threat</th><th>Countermeasure</th><th>Location</th></tr>
+  <tr><td>SQL Injection</td><td>PDO prepared statements — no raw string interpolation into SQL</td><td>All <code>api/</code> files</td></tr>
+  <tr><td>Password theft</td><td>bcrypt hashes via <code>password_hash(PASSWORD_DEFAULT)</code> — never stored plain</td><td><code>api/auth/login.php</code>, <code>add_user.php</code></td></tr>
+  <tr><td>Session fixation</td><td><code>session_regenerate_id(true)</code> immediately after successful login</td><td><code>api/auth/login.php</code>, <code>patient_login.php</code></td></tr>
+  <tr><td>Unauthorised access</td><td><code>enforcePermission()</code> at top of every API — HTTP 403 JSON on failure</td><td><code>config/auth.php</code></td></tr>
+  <tr><td>Unauthenticated access</td><td>Session check on every page and API; API returns 401 JSON, pages redirect to login</td><td><code>config/auth.php</code></td></tr>
+  <tr><td>Cross-patient data access</td><td>Ownership verified server-side: <code>session[patient_id]</code> compared against record's <code>patient_id</code></td><td>All patient portal APIs</td></tr>
+  <tr><td>Premature service (payment gate)</td><td>Pharmacy and lab APIs query billing table and reject if no paid bill exists</td><td><code>dispense_prescription.php</code>, <code>discharge_emergency.php</code>, <code>lab/update_status.php</code></td></tr>
+  <tr><td>Negative inventory / occupancy</td><td><code>GREATEST(qty - n, 0)</code> on all stock and room deductions</td><td>Dispense and discharge APIs</td></tr>
+  <tr><td>Invalid date input</td><td>Appointment dates validated: parseable, not in the past, not more than 1 year ahead</td><td><code>add_appointment.php</code></td></tr>
+  <tr><td>Wrong HTTP method</td><td>All write endpoints check <code>$_SERVER['REQUEST_METHOD'] === 'POST'</code></td><td>All write APIs</td></tr>
+  <tr><td>Output buffer leaks</td><td><code>ob_start() / ob_end_clean()</code> before JSON headers prevent HTML leaking into JSON</td><td>All APIs that include <code>auth.php</code></td></tr>
+  <tr><td>Token reuse</td><td>Reset tokens hashed before storage, have expiry timestamp, cleared after use</td><td><code>forgot_password.php</code>, <code>update_password.php</code></td></tr>
+</table>
+<div class="callout cg"><strong>Defence-in-Depth</strong>Even if the frontend is bypassed (e.g. raw HTTP request), every API independently validates session, permission, ownership, and the payment gate. There is no path to protected data that skips server-side checks.</div>
+
+<!-- ══ 11. SETUP ══ -->
+<h2 id="s11"><span class="sn">11</span> Installation &amp; Setup</h2>
+<table>
+  <tr><th>Software</th><th>Version Required</th></tr>
+  <tr><td>XAMPP (Apache + MySQL bundled)</td><td>8.0.30 or later</td></tr>
+  <tr><td>PHP</td><td>8.0.30 (included in XAMPP)</td></tr>
+  <tr><td>MySQL / MariaDB</td><td>10.4.32 (included in XAMPP)</td></tr>
+  <tr><td>Browser</td><td>Chrome, Firefox, or Edge (modern version)</td></tr>
+  <tr><td>OS</td><td>Windows 10 / 11</td></tr>
+</table>
+<ol class="steps">
+  <li>Copy the <code>pms</code> folder to <code>C:\xampp\htdocs\pms\</code></li>
+  <li>Open XAMPP Control Panel → click <strong>Start</strong> for both <strong>Apache</strong> and <strong>MySQL</strong></li>
+  <li>Open <code>http://localhost/phpmyadmin</code> → click <strong>New</strong> → Database name: <code>pms</code> → Collation: <code>utf8_general_ci</code> → Create</li>
+  <li>Select the <code>pms</code> database → click <strong>Import</strong> tab → Choose File → select <code>database.sql</code> → click <strong>Go</strong></li>
+  <li>Open <code>http://localhost/pms/</code> — the login page appears</li>
+</ol>
+<p style="font-size:11.5px;color:#475569;">Default DB connection (<code>config/db.php</code>): host <code>localhost</code>, user <code>root</code>, empty password — the XAMPP default. Edit if your MySQL has a password set. To back up: double-click <code>backup_db.bat</code> — creates a dated <code>.sql</code> file in <code>backups/</code>.</p>
+
+<!-- ══ 12. CREDENTIALS ══ -->
+<h2 id="s12"><span class="sn">12</span> Demo Credentials &amp; Data</h2>
+<p>Login URL for all users: <code>http://localhost/pms/</code> — use the <strong>Staff</strong> tab or <strong>Patient</strong> tab.</p>
+<table>
+  <tr><th>Role</th><th>Username</th><th>Password</th><th>Redirected To</th></tr>
+  <tr><td><span class="badge bp">Administrator</span></td><td><code>admin</code></td><td><code>Admin2026$</code></td><td><code>admin.php</code></td></tr>
+  <tr><td><span class="badge bb">Doctor</span></td><td><code>doctor</code></td><td><code>Doctor2026$</code></td><td><code>dashboard.php</code></td></tr>
+  <tr><td><span class="badge bg">Receptionist</span></td><td><code>reception</code></td><td><code>Recept2026$</code></td><td><code>dashboard.php</code></td></tr>
+  <tr><td><span class="badge ba">Pharmacist</span></td><td><code>pharmacist</code></td><td><code>Pharma2026$</code></td><td><code>pharmacy.html</code></td></tr>
+  <tr><td><span class="badge bt">Lab Technician</span></td><td><code>labtech</code></td><td><code>Labtech2026$</code></td><td><code>lab_portal.php</code></td></tr>
+</table>
+<table>
+  <tr><th>Patient Name</th><th>Username</th><th>Password</th><th>Patient ID</th><th>Blood Group</th></tr>
+  <tr><td>Abeba Kebede</td><td><code>abeba1</code></td><td><code>Patient2026$</code></td><td>1</td><td>A+</td></tr>
+  <tr><td>Biruk Alemu</td><td><code>biruk2</code></td><td><code>Patient2026$</code></td><td>2</td><td>O+</td></tr>
+  <tr><td>Chaltu Mamo</td><td><code>chaltu3</code></td><td><code>Patient2026$</code></td><td>3</td><td>B+</td></tr>
+</table>
+<p style="font-size:11.5px;"><strong>Rooms (7):</strong> W-101, W-102 (General Ward) · ICU-1 · MAT-1 (Maternity) · SUR-1 (Surgery) · PVT-1 (Private) · EMG-1 (Emergency)</p>
+<p style="font-size:11.5px;"><strong>Medicines (8):</strong> Paracetamol 500mg · Amoxicillin 250mg · Ibuprofen 400mg · Metformin 500mg · Omeprazole 20mg · Cetirizine 10mg · Aspirin 100mg · Atorvastatin 20mg</p>
+<h3>Demo Walkthrough</h3>
+<ol class="steps">
+  <li><strong>Receptionist</strong> → Register patient → Book appointment with doctor</li>
+  <li><strong>Doctor</strong> → Complete appointment → Write medical record → Write prescription → Request lab test</li>
+  <li><strong>Receptionist</strong> → Create invoice → Try dispensing before paying (see payment gate error) → Mark Paid</li>
+  <li><strong>Pharmacist</strong> → Dispense prescription → Show stock deduction in inventory</li>
+  <li><strong>Lab Tech</strong> → Start test → Write and submit result</li>
+  <li><strong>Patient (abeba1)</strong> → View portal: appointments, invoices, results → Submit complaint</li>
+  <li><strong>Admin</strong> → Reply to complaint → View audit log showing all recorded actions</li>
+</ol>
+
+<!-- ══ 13. LIMITATIONS ══ -->
+<h2 id="s13"><span class="sn">13</span> Known Limitations &amp; Future Improvements</h2>
+<p>The following limitations exist because this is a local academic project. Each has a clear path to improvement for a production deployment.</p>
+<table>
+  <tr><th style="width:46%">Current Limitation</th><th>Suggested Future Improvement</th></tr>
+  <tr><td><strong>No email server</strong> — password reset links are displayed in the browser instead of being sent by email</td><td>Integrate PHPMailer with an SMTP provider (Gmail, SendGrid) for real email delivery</td></tr>
+  <tr><td><strong>No online payment</strong> — receptionist manually marks invoices as paid; patients cannot pay through the portal</td><td>Integrate Chapa payment gateway (Ethiopia's leading payment API) for online ETB payments</td></tr>
+  <tr><td><strong>Local network only, no HTTPS</strong> — runs on XAMPP localhost; data is unencrypted in transit on the network</td><td>Deploy on a VPS with Apache + Let's Encrypt SSL certificate for HTTPS</td></tr>
+  <tr><td><strong>Lab results are text-only</strong> — no file upload support for scan images, X-rays, or PDF reports</td><td>Add file upload (JPEG, PNG, PDF) for lab result attachments stored on the server</td></tr>
+  <tr><td><strong>No real-time notifications</strong> — staff must manually refresh pages to see new appointments, emergencies, or lab results</td><td>Implement WebSockets or Server-Sent Events (SSE) for live push notifications</td></tr>
+  <tr><td><strong>Medicine lookup uses SQL LIKE</strong> — O(n) full table scan per medicine during dispensing (see Algorithm 5)</td><td>Add an exact-match or full-text index on <code>medicines.name</code> to reduce to O(log n)</td></tr>
+  <tr><td><strong>Single hospital, single branch</strong> — no multi-branch or multi-department support</td><td>Add a <code>branches</code> table and scope all records by branch ID</td></tr>
+  <tr><td><strong>English-only UI</strong> — no localisation for Ethiopian hospital staff or patients</td><td>Add Amharic (አማርኛ) localisation using a language file / i18n approach</td></tr>
+  <tr><td><strong>No appointment reminders</strong> — patients are not notified before their appointment time</td><td>Send SMS or email reminders 24 hours before appointment using a scheduled cron job</td></tr>
+</table>
+
+<!-- FOOTER -->
+<div class="footer">
+  <strong>CareStream PMS</strong> &nbsp;|&nbsp; Bahir Dar University — Computer Engineering, 3rd Year &nbsp;|&nbsp; Internet Programming &amp; Algorithm Analysis &nbsp;|&nbsp; May 2026<br>
+  PHP 8.0 · MySQL / MariaDB 10.4 · HTML / CSS / JavaScript · XAMPP 8.0.30
+</div>
+
+</div>
+
+<footer class="project-footer">
+    <strong>HealthCare PMS</strong> &nbsp;|&nbsp; Developed by <strong>Yonas Dessie</strong> (ID: 1602845) &amp; <strong>Zemen Melisew</strong> (ID: 1602910) &nbsp;|&nbsp; Bahir Dar University &nbsp;&copy; 2026
+</footer>
+</body>
+</html>

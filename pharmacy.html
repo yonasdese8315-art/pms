@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy | HealthCare PMS</title>
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        if (window.location.protocol === 'file:') window.location.href = 'http://localhost/pms/pharmacy.html';
+    </script>
+</head>
+<body>
+<div class="dashboard-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="pharmacy.html" class="sidebar-logo">
+                <div class="sidebar-logo-icon"><i class="fas fa-heart-pulse"></i></div>
+                <div class="sidebar-logo-text">HealthCare <span>PMS</span></div>
+            </a>
+            <div id="role-badge"></div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="pharmacy.html" class="active"><i class="fas fa-pills"></i> Pharmacy</a></li>
+                <li><a href="#" onclick="logout(); return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+        <div class="top-header">
+            <div>
+                <span>Pharmacy | <strong id="welcome-name">User</strong></span>
+                <span id="role-label" style="margin-left:10px;font-size:.8rem;padding:3px 10px;border-radius:20px;background:#fef3c7;color:#92400e;">Pharmacist</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button onclick="openModal('medModal')" class="btn-primary" style="font-size:.82rem;padding:.45rem .9rem;background:#92400e;">
+                    <i class="fas fa-plus"></i> Register Medicine
+                </button>
+            </div>
+        </div>
+
+        <div id="pharm-msg" style="display:none;" class="alert"></div>
+
+        <!-- STAT CARDS -->
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:1.5rem;">
+            <div class="stat-card">
+                <i class="fas fa-pills" style="color:#92400e;"></i>
+                <div class="stat-info"><h3 id="stat-medicines">0</h3><p>Medicines in Stock</p></div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-exclamation-triangle" style="color:#f59e0b;"></i>
+                <div class="stat-info"><h3 id="stat-low-stock">0</h3><p>Low Stock (&lt;10)</p></div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock" style="color:#7c3aed;"></i>
+                <div class="stat-info"><h3 id="stat-pending-rx">0</h3><p>Pending Prescriptions</p></div>
+            </div>
+        </div>
+
+        <!-- PRESCRIPTION QUEUE -->
+        <div class="recent-table-container" style="margin-bottom:1.5rem;">
+            <div class="section-header">
+                <h2><i class="fas fa-prescription-bottle-alt" style="color:#7c3aed;margin-right:6px;"></i>Pending Prescriptions</h2>
+                <span style="font-size:.78rem;color:#94a3b8;">Awaiting dispense</span>
+            </div>
+            <div id="rx-queue">
+                <div style="text-align:center;color:#94a3b8;padding:2rem;">Loading...</div>
+            </div>
+        </div>
+
+        <!-- DISPENSED HISTORY -->
+        <div class="recent-table-container" style="margin-bottom:1.5rem;">
+            <div class="section-header">
+                <h2><i class="fas fa-history" style="color:#22c55e;margin-right:6px;"></i>Dispensed Medicine History</h2>
+                <button onclick="loadDispensedHistory()" style="background:none;border:none;color:#22c55e;cursor:pointer;font-size:.82rem;">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Rx #</th><th>Patient</th><th>Doctor</th><th>Medicines</th><th>Dispensed By</th><th>Dispensed At</th></tr>
+                </thead>
+                <tbody id="dispensed-history-body">
+                    <tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:1.5rem;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- INVENTORY TABLE -->
+        <div class="recent-table-container">
+            <div class="section-header">
+                <h2><i class="fas fa-boxes" style="color:#92400e;margin-right:6px;"></i>Medicine Inventory</h2>
+                <input type="text" id="med-search" placeholder="Search medicine..." oninput="filterMedicines()"
+                    style="padding:.4rem .75rem;border:1px solid #e2e8f0;border-radius:6px;font-size:.85rem;width:200px;">
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Medicine</th><th>Category</th><th>Stock</th><th>Price</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="med-table-body">
+                    <tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:1.5rem;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+
+<!-- REGISTER MEDICINE MODAL -->
+<div id="medModal" class="modal">
+    <div class="modal-box">
+        <h2><i class="fas fa-plus-circle" style="color:#92400e;margin-right:8px;"></i>Register New Medicine</h2>
+        <form id="medForm">
+            <input type="text" name="name" placeholder="Medicine Name *" required>
+            <input type="text" name="category" placeholder="Category (e.g. Antibiotic, Analgesic)" style="margin-top:.5rem;">
+            <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;">Initial Stock Quantity</label>
+            <input type="number" name="quantity" placeholder="0" min="0" value="0">
+            <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;">Unit Price</label>
+            <input type="number" step="0.01" name="price" placeholder="0.00" min="0" value="0">
+            <div class="modal-footer">
+                <button type="submit" class="btn-primary full-width" style="background:#92400e;"><i class="fas fa-save"></i> Save Medicine</button>
+                <button type="button" class="btn-cancel" onclick="closeModal('medModal')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- RESTOCK MODAL -->
+<div id="restockModal" class="modal">
+    <div class="modal-box">
+        <h2><i class="fas fa-boxes" style="color:#92400e;margin-right:8px;"></i>Update Stock</h2>
+        <form id="restockForm">
+            <input type="hidden" name="medicine_id" id="restock-med-id">
+            <p id="restock-med-name" style="font-weight:600;color:#1e293b;margin-bottom:.75rem;font-size:1rem;"></p>
+            <p id="restock-current-stock" style="font-size:.85rem;color:#64748b;margin-bottom:.75rem;"></p>
+            <label style="font-size:.82rem;color:var(--gray);display:block;margin-bottom:4px;">Action</label>
+            <select name="action" id="restock-action" onchange="updateRestockLabel()">
+                <option value="add">Add to existing stock</option>
+                <option value="set">Set exact quantity</option>
+            </select>
+            <label style="font-size:.82rem;color:var(--gray);display:block;margin-top:.5rem;margin-bottom:4px;" id="restock-qty-label">Quantity to Add</label>
+            <input type="number" name="quantity" id="restock-qty" placeholder="0" min="0" required>
+            <div class="modal-footer">
+                <button type="submit" class="btn-primary full-width" style="background:#92400e;"><i class="fas fa-save"></i> Update Stock</button>
+                <button type="button" class="btn-cancel" onclick="closeModal('restockModal')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- VIEW PRESCRIPTION MODAL -->
+<div id="viewRxModal" class="modal">
+    <div class="modal-box" style="max-width:580px;">
+        <h2><i class="fas fa-prescription-bottle-alt" style="color:#7c3aed;margin-right:8px;"></i>Prescription Details</h2>
+        <div id="view-rx-content"></div>
+        <div class="modal-footer" id="view-rx-actions"></div>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script>
+'use strict';
+let allMedicines = [];
+let allRx        = [];
+
+// ── Session & Init ──────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function () {
+    fetch('api/auth/session.php')
+        .then(r => r.json())
+        .then(function (s) {
+            if (!s.loggedIn) { window.location.href = 'login.php'; return; }
+            if (s.role !== 'pharmacist' && s.role !== 'admin') {
+                window.location.href = 'dashboard.php?error=unauthorized'; return;
+            }
+            const nameEl = document.getElementById('welcome-name');
+            if (nameEl) nameEl.textContent = s.username;
+            const badge = document.getElementById('role-badge');
+            if (badge) {
+                const colors = { admin:'#7c3aed', pharmacist:'#92400e' };
+                const labels = { admin:'Administrator', pharmacist:'Pharmacist' };
+                badge.textContent = labels[s.role] || s.role;
+                badge.style.cssText = 'display:inline-block;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:600;margin-top:6px;background:' + (colors[s.role]||'#374151') + ';color:white;';
+            }
+            const roleLabel = document.getElementById('role-label');
+            if (roleLabel) roleLabel.textContent = s.role === 'admin' ? 'Administrator' : 'Pharmacist';
+            loadAll();
+        })
+        .catch(function () { window.location.href = 'login.php'; });
+
+    // Register Medicine form
+    const medForm = document.getElementById('medForm');
+    if (medForm) {
+        medForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            btn.disabled = true;
+            try {
+                const res  = await fetch('api/pharmacy/add_medicine.php', { method:'POST', body:new FormData(this) });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    closeModal('medModal'); medForm.reset();
+                    showToast('Medicine registered!', 'success');
+                    loadMedicines();
+                } else { showToast('Error: ' + data.message, 'error'); }
+            } catch (err) { showToast('Network error.', 'error'); }
+            finally { btn.innerHTML = '<i class="fas fa-save"></i> Save Medicine'; btn.disabled = false; }
+        });
+    }
+
+    // Restock form
+    const restockForm = document.getElementById('restockForm');
+    if (restockForm) {
+        restockForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+            btn.disabled = true;
+            try {
+                const res  = await fetch('api/pharmacy/restock.php', { method:'POST', body:new FormData(this) });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    closeModal('restockModal');
+                    showToast(data.message, 'success');
+                    loadMedicines();
+                } else { showToast('Error: ' + data.message, 'error'); }
+            } catch (err) { showToast('Network error.', 'error'); }
+            finally { btn.innerHTML = '<i class="fas fa-save"></i> Update Stock'; btn.disabled = false; }
+        });
+    }
+});
+
+function loadAll() { loadMedicines(); loadRxQueue(); loadDispensedHistory(); }
+
+// ── Dispensed History ────────────────────────────────────────────────────────
+function loadDispensedHistory() {
+    fetch('api/prescriptions/get_prescriptions.php?status=dispensed')
+        .then(r => r.json())
+        .then(function (data) {
+            const tbody = document.getElementById('dispensed-history-body');
+            if (!Array.isArray(data) || !data.length) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:1.5rem;">No dispensed prescriptions yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            data.forEach(function (rx) {
+                const meds = (rx.items || []).map(function (i) {
+                    return '<span style="display:inline-block;background:#d1fae5;color:#065f46;padding:1px 7px;border-radius:4px;font-size:.75rem;margin:1px;">'
+                        + escHtml(i.medicine_name) + (i.dosage ? ' ' + escHtml(i.dosage) : '') + '</span>';
+                }).join('');
+                tbody.innerHTML += '<tr>'
+                    + '<td><strong>#RX-' + rx.id + '</strong></td>'
+                    + '<td>' + escHtml(rx.patient_name || 'N/A') + '</td>'
+                    + '<td>' + escHtml(rx.doctor_name  || 'N/A') + '</td>'
+                    + '<td>' + (meds || '<span style="color:#94a3b8;font-size:.8rem;">—</span>') + '</td>'
+                    + '<td>' + escHtml(rx.dispensed_by_name || 'N/A') + '</td>'
+                    + '<td style="font-size:.8rem;">' + formatDate(rx.dispensed_at) + '</td>'
+                    + '</tr>';
+            });
+        })
+        .catch(function () {
+            document.getElementById('dispensed-history-body').innerHTML =
+                '<tr><td colspan="6" style="text-align:center;color:red;">Error loading history.</td></tr>';
+        });
+}
+
+// ── Medicines ────────────────────────────────────────────────────────────────
+function loadMedicines() {
+    fetch('api/pharmacy/get_medicines.php')
+        .then(r => r.json())
+        .then(function (data) {
+            allMedicines = Array.isArray(data) ? data : [];
+            renderMedicines(allMedicines);
+            const statMed = document.getElementById('stat-medicines');
+            if (statMed) statMed.textContent = allMedicines.length;
+            const statLow = document.getElementById('stat-low-stock');
+            if (statLow) statLow.textContent = allMedicines.filter(function (m) { return parseInt(m.quantity) < 10; }).length;
+        })
+        .catch(function () {
+            document.getElementById('med-table-body').innerHTML =
+                '<tr><td colspan="6" style="text-align:center;color:red;">Error loading medicines</td></tr>';
+        });
+}
+
+function renderMedicines(list) {
+    const tbody = document.getElementById('med-table-body');
+    if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:1.5rem;">No medicines registered yet.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = '';
+    list.forEach(function (m) {
+        const qty   = parseInt(m.quantity);
+        const isOut = qty === 0;
+        const isLow = qty < 10;
+        const sc    = isOut ? '#ef4444' : isLow ? '#f59e0b' : '#22c55e';
+        const sl    = isOut ? 'Out of Stock' : isLow ? 'Low Stock' : 'In Stock';
+        tbody.innerHTML +=
+            '<tr>'
+            + '<td><strong>' + escHtml(m.name) + '</strong></td>'
+            + '<td>' + escHtml(m.category || '-') + '</td>'
+            + '<td style="color:' + sc + ';font-weight:600;">' + qty + '</td>'
+            + '<td>ETB ' + parseFloat(m.price).toFixed(2) + '</td>'
+            + '<td><span style="background:' + sc + '20;color:' + sc + ';padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:600;">' + sl + '</span></td>'
+            + '<td><button onclick="openRestock(' + m.id + ',\'' + escAttr(m.name) + '\',' + qty + ')" '
+            + 'style="padding:4px 10px;background:#92400e;color:white;border:none;border-radius:4px;cursor:pointer;font-size:.78rem;">'
+            + '<i class="fas fa-boxes"></i> Restock</button></td>'
+            + '</tr>';
+    });
+}
+
+function filterMedicines() {
+    const q = document.getElementById('med-search').value.toLowerCase();
+    renderMedicines(allMedicines.filter(function (m) {
+        return m.name.toLowerCase().includes(q) || (m.category || '').toLowerCase().includes(q);
+    }));
+}
+
+function openRestock(id, name, currentQty) {
+    document.getElementById('restock-med-id').value = id;
+    document.getElementById('restock-med-name').textContent = name;
+    document.getElementById('restock-current-stock').textContent = 'Current stock: ' + currentQty + ' units';
+    document.getElementById('restock-qty').value = '';
+    document.getElementById('restock-action').value = 'add';
+    updateRestockLabel();
+    openModal('restockModal');
+}
+
+function updateRestockLabel() {
+    const action = document.getElementById('restock-action').value;
+    document.getElementById('restock-qty-label').textContent =
+        action === 'set' ? 'Set Exact Quantity' : 'Quantity to Add';
+}
+
+// ── Prescription Queue ───────────────────────────────────────────────────────
+// bill_paid and bill_exists are returned directly by get_prescriptions.php.
+// No separate billing fetch needed — payment status is embedded in each rx.
+function loadRxQueue() {
+    fetch('api/prescriptions/get_prescriptions.php?status=pending')
+        .then(r => r.json())
+        .then(function (data) {
+            allRx = Array.isArray(data) ? data : [];
+            const statRx = document.getElementById('stat-pending-rx');
+            if (statRx) statRx.textContent = allRx.length;
+            renderRxQueue(allRx);
+        })
+        .catch(function () {
+            document.getElementById('rx-queue').innerHTML =
+                '<div style="color:red;padding:1rem;">Error loading prescriptions. Please refresh.</div>';
+        });
+}
+
+function renderRxQueue(list) {
+    const container = document.getElementById('rx-queue');
+    if (!list.length) {
+        container.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:2rem;">'
+            + '<i class="fas fa-check-circle" style="font-size:2rem;color:#22c55e;margin-bottom:.5rem;display:block;"></i>'
+            + 'No pending prescriptions.</div>';
+        return;
+    }
+    container.innerHTML = '';
+    list.forEach(function (rx) {
+        const isPaid     = rx.bill_paid   === true;
+        const billExists = rx.bill_exists === true;
+        const itemNames  = (rx.items || []).map(function (i) { return escHtml(i.medicine_name); }).join(', ') || 'No medicines listed';
+        const borderColor = isPaid ? '#22c55e' : billExists ? '#f59e0b' : '#ef4444';
+
+        // Payment status badge — 3 states
+        var payBadge;
+        if (isPaid) {
+            payBadge = '<span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600;">'
+                + '<i class="fas fa-check-circle"></i> Bill Paid — Ready to Dispense</span>';
+        } else if (billExists) {
+            payBadge = '<span style="background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600;">'
+                + '<i class="fas fa-clock"></i> Bill Created — Awaiting Payment</span>';
+        } else {
+            payBadge = '<span style="background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600;">'
+                + '<i class="fas fa-exclamation-circle"></i> No Bill Yet — Receptionist must create &amp; pay</span>';
+        }
+
+        // Dispense button: active only when bill is paid
+        var dispenseBtn = isPaid
+            ? '<button onclick="dispenseRx(' + rx.id + ')" style="padding:5px 14px;background:#22c55e;color:white;border:none;border-radius:5px;cursor:pointer;font-size:.82rem;font-weight:600;">'
+              + '<i class="fas fa-pills"></i> Dispense</button>'
+            : '<button disabled title="Bill must be paid before dispensing" style="padding:5px 14px;background:#e2e8f0;color:#94a3b8;border:none;border-radius:5px;cursor:not-allowed;font-size:.82rem;font-weight:600;">'
+              + '<i class="fas fa-lock"></i> Dispense</button>';
+
+        container.innerHTML +=
+            '<div style="background:white;border-radius:10px;padding:1rem;margin-bottom:.75rem;border-left:4px solid ' + borderColor + ';box-shadow:0 2px 8px rgba(0,0,0,.06);">'
+            + '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.4rem;">'
+            + '<div><strong style="color:#1e293b;font-size:.95rem;">' + escHtml(rx.patient_name || 'N/A') + '</strong>'
+            + '<span style="font-size:.78rem;color:#64748b;margin-left:8px;"><i class="fas fa-user-md" style="margin-right:2px;"></i>Dr. ' + escHtml(rx.doctor_name || 'N/A') + '</span></div>'
+            + '<span style="font-size:.72rem;color:#94a3b8;">#RX-' + rx.id + ' &nbsp;&middot;&nbsp; ' + formatDate(rx.created_at) + '</span>'
+            + '</div>'
+            + '<div style="font-size:.82rem;color:#374151;margin-bottom:.6rem;"><i class="fas fa-pills" style="color:#7c3aed;margin-right:5px;"></i>' + itemNames + '</div>'
+            + '<div style="margin-bottom:.7rem;">' + payBadge + '</div>'
+            + '<div style="display:flex;gap:.5rem;align-items:center;">'
+            + '<button onclick="viewRx(' + rx.id + ')" style="padding:5px 12px;background:#e0f2fe;color:#0369a1;border:none;border-radius:5px;cursor:pointer;font-size:.8rem;">'
+            + '<i class="fas fa-eye"></i> View Details</button>'
+            + dispenseBtn
+            + '</div></div>';
+    });
+}
+
+// ── View Prescription Modal ──────────────────────────────────────────────────
+function viewRx(id) {
+    const rx = allRx.find(function (r) { return String(r.id) === String(id); });
+    if (!rx) return;
+    const isPaid = rx.bill_paid === true;
+
+    const rows = (rx.items || []).map(function (i, idx) {
+        return '<tr><td>' + (idx+1) + '</td>'
+            + '<td><strong>' + escHtml(i.medicine_name) + '</strong></td>'
+            + '<td>' + escHtml(i.dosage    || '-') + '</td>'
+            + '<td>' + escHtml(i.frequency || '-') + '</td>'
+            + '<td>' + escHtml(i.duration  || '-') + '</td>'
+            + '<td>' + i.quantity + '</td></tr>';
+    }).join('');
+
+    const payBanner = isPaid
+        ? '<div style="background:#d1fae5;border-radius:8px;padding:.6rem 1rem;margin-bottom:1rem;font-size:.85rem;color:#065f46;border-left:3px solid #22c55e;">'
+          + '<i class="fas fa-check-circle"></i> <strong>Bill paid.</strong> You can dispense this prescription.</div>'
+        : '<div style="background:#fef3c7;border-radius:8px;padding:.6rem 1rem;margin-bottom:1rem;font-size:.85rem;color:#92400e;border-left:3px solid #f59e0b;">'
+          + '<i class="fas fa-exclamation-triangle"></i> <strong>Bill not paid yet.</strong> The receptionist must mark the bill as paid before you can dispense.</div>';
+
+    document.getElementById('view-rx-content').innerHTML =
+        payBanner
+        + '<div style="background:#f8fafc;border-radius:8px;padding:1rem;margin-bottom:1rem;">'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;font-size:.88rem;">'
+        + '<div><span style="color:#64748b;">Patient:</span> <strong>' + escHtml(rx.patient_name || 'N/A') + '</strong></div>'
+        + '<div><span style="color:#64748b;">Doctor:</span> <strong>' + escHtml(rx.doctor_name || 'N/A') + '</strong></div>'
+        + '<div><span style="color:#64748b;">Date:</span> ' + formatDate(rx.created_at) + '</div>'
+        + '<div><span style="color:#64748b;">Status:</span> <strong>' + rx.status + '</strong></div>'
+        + '</div>'
+        + (rx.notes ? '<div style="margin-top:.5rem;font-size:.88rem;"><span style="color:#64748b;">Notes:</span> ' + escHtml(rx.notes) + '</div>' : '')
+        + '</div>'
+        + '<table class="data-table" style="margin-top:0;">'
+        + '<thead><tr><th>#</th><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Qty</th></tr></thead>'
+        + '<tbody>' + (rows || '<tr><td colspan="6" style="text-align:center;color:#94a3b8;">No medicines listed</td></tr>') + '</tbody>'
+        + '</table>';
+
+    const actions = document.getElementById('view-rx-actions');
+    if (isPaid) {
+        actions.innerHTML =
+            '<button onclick="dispenseRx(' + rx.id + '); closeModal(\'viewRxModal\');" class="btn-primary full-width" style="background:#22c55e;">'
+            + '<i class="fas fa-pills"></i> Dispense Now</button>'
+            + '<button type="button" class="btn-cancel" onclick="closeModal(\'viewRxModal\')">Close</button>';
+    } else {
+        actions.innerHTML = '<button type="button" class="btn-cancel full-width" onclick="closeModal(\'viewRxModal\')">Close</button>';
+    }
+    openModal('viewRxModal');
+}
+
+// ── Dispense ─────────────────────────────────────────────────────────────────
+function dispenseRx(id) {
+    if (!confirm('Dispense prescription #RX-' + id + ' and deduct stock?')) return;
+    const fd = new FormData();
+    fd.append('id', id);
+    fetch('api/prescriptions/dispense_prescription.php', { method:'POST', body:fd })
+        .then(r => r.json())
+        .then(function (data) {
+            if (data.status === 'success') {
+                showToast(data.warnings ? 'Dispensed! Note: ' + data.warnings : 'Prescription dispensed!', 'success');
+                loadRxQueue();
+                loadMedicines();
+                loadDispensedHistory();
+            } else {
+                showToast(data.message || 'Dispense failed.', 'error');
+            }
+        })
+        .catch(function () { showToast('Network error. Please try again.', 'error'); });
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function formatDate(d) {
+    if (!d) return '-';
+    const dt = new Date(d);
+    return dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+}
+function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(str) {
+    return String(str).replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
