@@ -281,7 +281,7 @@ document.getElementById('resultForm').addEventListener('submit', async function(
     } catch(err) {
         showToast('Network error.', 'error');
     } finally {
-        btn.innerHTML = '<i class="fas fa-upload"></i> Submit Result';
+        btn.innerHTML = '<i class="fas fa-file-medical"></i> Submit Lab Result';
         btn.disabled = false;
     }
 });

@@ -25,8 +25,9 @@ $sql = "SELECT lt.*,
                p.name       AS patient_name,
                u.full_name  AS doctor_name,
                (SELECT COUNT(*) FROM billing b
-                WHERE b.patient_id = lt.patient_id
-                AND b.status = 'paid') AS payment_paid,
+                WHERE b.ref_id = lt.id
+                  AND b.billing_type = 'lab_test'
+                  AND b.status = 'paid') AS payment_paid,
                (SELECT COUNT(*) FROM prescriptions pr
                 WHERE (pr.record_id = lt.id
                    OR (pr.patient_id = lt.patient_id

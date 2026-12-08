@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS patients (
 
 -- Add FK from users.patient_id -> patients.id after patients table exists
 ALTER TABLE users
-    ADD CONSTRAINT fk_users_patient
+    ADD CONSTRAINT IF NOT EXISTS fk_users_patient
     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE SET NULL;
 
 -- Add FK from patients.room_id -> rooms.id (added after rooms table below)
@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS rooms (
 
 -- Now we can add the rooms FK to patients
 ALTER TABLE patients
-    ADD CONSTRAINT fk_patients_room
+    ADD CONSTRAINT IF NOT EXISTS fk_patients_room
     FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE SET NULL;
 
 CREATE TABLE IF NOT EXISTS medical_records (

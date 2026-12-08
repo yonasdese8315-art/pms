@@ -14,6 +14,7 @@ $role     = htmlspecialchars($_SESSION['role']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reports | CareStream PMS</title>
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script>if(window.location.protocol==='file:')window.location.href='http://localhost/pms/reports.php';</script>
@@ -22,7 +23,10 @@ $role     = htmlspecialchars($_SESSION['role']);
 <div class="dashboard-wrapper">
     <aside class="sidebar">
         <div class="sidebar-header">
-            <h3><i class="fas fa-hospital-alt"></i> CareStream PMS</h3>
+            <a href="dashboard.php" class="sidebar-logo">
+                <div class="sidebar-logo-icon"><i class="fas fa-heart-pulse"></i></div>
+                <div class="sidebar-logo-text">HealthCare <span>PMS</span></div>
+            </a>
             <div id="role-badge" style="display:inline-block;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:600;margin-top:6px;background:#065f46;color:white;">Receptionist</div>
         </div>
         <nav class="sidebar-nav">

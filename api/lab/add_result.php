@@ -41,18 +41,19 @@ try {
     }
 
     // ── PAYMENT GATE ────────────────────────────────────────────────────────
-    // Lab technician cannot upload result until the patient has at least one paid invoice.
+    // Lab technician cannot upload result until the specific lab test bill is paid.
+    // We check for a paid invoice where billing_type = 'lab_test' AND ref_id = this test id.
     $payCheck = $conn->prepare(
         "SELECT COUNT(*) FROM billing
-         WHERE patient_id = ? AND status = 'paid'"
+         WHERE ref_id = ? AND billing_type = 'lab_test' AND status = 'paid'"
     );
-    $payCheck->execute([$test['patient_id']]);
+    $payCheck->execute([$test_id]);
     $paidCount = (int)$payCheck->fetchColumn();
 
     if ($paidCount === 0) {
         echo json_encode([
             'status'  => 'error',
-            'message' => 'Cannot upload result: no paid invoice found for this patient. The receptionist must create and mark the bill as paid first.'
+            'message' => 'Cannot upload result: the lab test bill has not been paid. The receptionist must create and mark the bill as paid first.'
         ]);
         exit();
     }
